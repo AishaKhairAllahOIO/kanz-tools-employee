@@ -16,7 +16,15 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Path alias — EMP-0. Must stay in sync with resolve.alias in vite.config.ts.
+       No "baseUrl": it is deprecated in TypeScript 6 and "paths" resolves
+       relative to this file without it. */
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
     /* Linting */
+    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,

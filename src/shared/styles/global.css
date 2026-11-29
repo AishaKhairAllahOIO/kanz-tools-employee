@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+/*
+ * Kanz Tools — Employee frontend global stylesheet (EMP-0).
+ *
+ * Tailwind CSS v4 is the selected UI solution. No other component library is used.
+ * Design tokens belong in the @theme block below — never as hard-coded values in components.
+ *
+ * Deliberately minimal: the product design system is not defined yet (see design
+ * questions D1-D5 in docs/EMPLOYER-FRONTEND-ARCHITECTURE.md). Tokens are added
+ * when design confirms them, not invented here.
+ */
+
+@theme {
+  /* TBD — brand palette and typography pending design (D1, D3). */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh bg-white text-slate-900 antialiased;
+  }
+
+  /* Never remove a focus indicator without providing a replacement. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-slate-900;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
