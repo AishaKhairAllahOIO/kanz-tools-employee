@@ -1,8 +1,18 @@
 /*
- * Brand typeface — Changa, the face used in the Kanz Tools design.
+ * Brand typeface — Changa, served from this project instead of Google Fonts.
  *
- * Not imported by `index.css` any more. The font is requested from `index.html`
- * (preconnect + stylesheet link, `display=swap`), which starts the download in
- * parallel with this app's own CSS instead of after it. Only the weights the interface
- * uses are requested: 400, 500, 600 and 700. Kept as the record of that decision.
+ * The file lives in `public/fonts/` so its URL is stable and `index.html` can preload
+ * it: the browser starts the download with the page instead of waiting for this CSS.
+ * No third-party request, so the font also works offline and on a restricted network.
+ *
+ * Only the Regular (400) face is shipped. Weights 600 and above are therefore the
+ * browser's synthesised bold. To get real weights, add the Medium / SemiBold / Bold
+ * files to `public/fonts/` and declare one `@font-face` block per weight here.
  */
+@font-face {
+  font-family: "Changa";
+  src: url("/fonts/Changa-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

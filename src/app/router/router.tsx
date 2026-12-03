@@ -10,7 +10,6 @@ import { paths } from '@/shared/config/paths'
 import { NotFoundPage } from '../components/NotFoundPage'
 import { RootLayout } from '../components/RootLayout'
 import { RouteError } from '../components/RouteError'
-import { TabLayout } from '../components/TabLayout'
 
 /**
  * Route composition.
@@ -32,8 +31,8 @@ import { TabLayout } from '../components/TabLayout'
  *     /reset-password            PublicOnly  -> ResetPasswordPage    }
  *     *                          NotFoundPage
  *
- * Signed-in screens sit in `TabLayout`, which adds the bottom navigation on /tasks and
- * /profile only.
+ * Navigation between the work list and the account lives in the app bar's account
+ * menu (features/account), not in a layout here.
  *
  * The root index redirects rather than rendering the list in two places, so
  * `/tasks` is the one canonical URL for the work list.
@@ -48,10 +47,10 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { index: true, element: <Navigate to={paths.tasks} replace /> },
-          {
-            element: <TabLayout />,
-            children: [...taskRoutes, ...profileRoutes, ...inspectionRoutes, ...workflowRoutes],
-          },
+          ...taskRoutes,
+          ...profileRoutes,
+          ...inspectionRoutes,
+          ...workflowRoutes,
         ],
       },
 

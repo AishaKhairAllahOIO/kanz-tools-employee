@@ -48,4 +48,6 @@
 
   --font-sans: "Changa", "Segoe UI", Tahoma, "Noto Sans Arabic", ui-sans-serif,
     system-ui, sans-serif;
+  /* One typeface everywhere: `font-mono` resolves to Changa too. */
+  --font-mono: var(--font-sans);
 }

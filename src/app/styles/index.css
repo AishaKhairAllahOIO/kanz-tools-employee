@@ -5,11 +5,12 @@
  *   1. tailwind — brings in the framework, so `@theme` and `@apply` resolve.
  *   2. tokens  — the `@theme` block that defines the project's utilities.
  *   3. base    — document defaults that `@apply` those utilities.
+ *   (fonts    — the @font-face declaration, imported first.)
  *
- * The Changa font is NOT imported here: a CSS `@import url(...)` is only discovered
- * after this stylesheet has downloaded, which puts the font at the end of a request
- * chain. It is loaded from a <link> in `index.html` instead (see `fonts.css`).
+ * `fonts.css` declares the self-hosted Changa face. The file itself is preloaded from
+ * `index.html`, so importing the declaration here does not delay the download.
  */
 @import "tailwindcss";
+@import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";

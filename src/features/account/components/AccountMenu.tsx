@@ -1,21 +1,33 @@
 import { useCallback, useState } from 'react'
+import { NavLink } from 'react-router-dom'
 
 import { useLogout } from '@/features/auth'
 import { Avatar } from '@/shared/components/Avatar'
+import { ListIcon, UserIcon } from '@/shared/components/Icons'
+import { paths } from '@/shared/config/paths'
 import { useDismissable } from '@/shared/lib/useDismissable'
 
 import { useAccount } from '../hooks/useAccount'
 
 /**
- * The account control in the app bar: who is signed in, and the way out.
+ * The two top-level destinations. The list is the landing screen, so it comes first;
+ * the account screen is reached from here instead of from a bottom tab bar.
+ */
+const NAV_ITEMS = [
+  { to: paths.tasks, label: 'المهام', Icon: ListIcon },
+  { to: paths.profile, label: 'حسابي', Icon: UserIcon },
+] as const
+
+/**
+ * The account control in the app bar: who is signed in, where to go, and the way out.
  *
  * Sits in the `account` feature rather than in `shared/components/AppBar`, because
  * the bar must stay product-agnostic — `shared` may not import a feature. Pages
  * pass this in through the bar's `actions` slot instead.
  *
- * A popover rather than a bare sign-out button: a mis-tap on a sign-out button in
- * the corner of every screen is easy and annoying to recover from, so the action
- * sits one deliberate tap deeper, behind the identity it belongs to.
+ * One menu for navigation and sign-out, so the bar carries a single control instead of
+ * a tab bar plus an account button. Sign-out is the last item, separated from the
+ * destinations, because a mis-tap on it is annoying to recover from.
  *
  * The name and phone come from `GET /account/me`. No internal id is shown.
  */
@@ -41,10 +53,22 @@ export function AccountMenu() {
         className="relative flex size-11 items-center justify-center rounded-full transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <Avatar className="size-9 ring-2 ring-white/70" />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`absolute -bottom-0.5 start-0 size-4 rounded-full bg-header p-0.5 text-white transition-transform ${isOpen ? 'rotate-180' : ''}`}
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
         {/* Signed-in indicator: the menu only exists for an active session. */}
         <span
           aria-hidden="true"
-          className="absolute bottom-1 end-1 size-2.5 rounded-full bg-success ring-2 ring-header"
+          className="absolute end-0.5 top-1 size-2.5 rounded-full bg-success ring-2 ring-header"
         />
       </button>
 
@@ -75,12 +99,34 @@ export function AccountMenu() {
             </div>
           ) : null}
 
+          <nav aria-label="التنقل الرئيسي" className="p-1.5">
+            {NAV_ITEMS.map(({ to, label, Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                role="menuitem"
+                onClick={close}
+                className={({ isActive }) =>
+                  [
+                    'flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors',
+                    isActive
+                      ? 'bg-primary-soft text-secondary'
+                      : 'text-secondary/80 hover:bg-surface hover:text-secondary',
+                  ].join(' ')
+                }
+              >
+                <Icon className="size-[18px]" />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+
           <button
             type="button"
             role="menuitem"
             onClick={() => logout.mutate()}
             disabled={logout.isPending}
-            className="flex min-h-11 w-full items-center gap-2 px-3 text-start text-sm font-medium text-error transition-colors hover:bg-error/5 disabled:cursor-not-allowed disabled:text-error/50"
+            className="flex min-h-11 w-full items-center gap-2.5 border-t border-border px-4 text-start text-sm font-medium text-error transition-colors hover:bg-error/5 disabled:cursor-not-allowed disabled:text-error/50"
           >
             <svg
               aria-hidden="true"

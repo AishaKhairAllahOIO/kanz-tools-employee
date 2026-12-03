@@ -101,12 +101,30 @@ function OrderDeliveryView({ orderId }: { orderId: string }) {
           summary={
             remaining === 0
               ? 'تم فحص كل القطع.'
-              : `بقي ${remaining} من ${live.length} بلا فحص.`
+              : dispatched
+                ? `لا يوجد سجل فحص لـ ${remaining} من ${live.length}.`
+                : `بقي ${remaining} من ${live.length} بلا فحص.`
           }
         >
           <ul className="flex flex-col gap-2">
             {live.map((task, index) => {
               const done = inspected.has(task.orderItemId)
+
+              // Once the order has left the company the backend refuses a pre-delivery
+              // inspection, so an unrecorded item is shown as a plain row, not a link
+              // into a form that can only fail.
+              if (!done && dispatched) {
+                return (
+                  <li
+                    key={task.id}
+                    className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                  >
+                    <span className="text-secondary">قطعة {index + 1}</span>
+                    <span className="text-muted">لا يوجد سجل فحص</span>
+                  </li>
+                )
+              }
+
               return (
                 <li key={task.id}>
                   <Link

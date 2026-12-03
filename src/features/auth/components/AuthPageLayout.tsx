@@ -65,25 +65,25 @@ export function AuthPageLayout({
         </main>
 
         {/*
-          Desktop: the photo fills the whole side panel, from under the header to the
-          bottom of the page, so it reads as a deliberate half of the layout instead of a
-          small picture floating in empty space. A navy gradient from the bottom carries a
+          Desktop: a framed photo panel beside the form. Its height follows the window
+          (clamped between 20rem and 34rem) and its width stops at 36rem, so at 100%
+          zoom on a large monitor it stays about the size of the form card instead of
+          stretching to fill the whole column. A navy gradient from the bottom carries a
           short line of text and blends the photo into the brand colour.
         */}
-        <aside
-          aria-hidden="true"
-          className="relative hidden min-h-[34rem] overflow-hidden rounded-3xl bg-header shadow-lg shadow-header/20 lg:block"
-        >
-          <BrandImage
-            name={hero}
-            eager
-            sizes="50vw"
-            className="absolute inset-0 size-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-linear-to-t from-header/90 via-header/10 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-8 text-white xl:p-10">
-            <p className="text-2xl font-bold xl:text-3xl">مهامك اليومية في مكان واحد</p>
-            <p className="mt-2 text-sm text-white/80">استلم، سلّم، وتابع كل طلب بخطوات واضحة.</p>
+        <aside aria-hidden="true" className="hidden items-center justify-center lg:flex">
+          <div className="relative h-[clamp(20rem,calc(100dvh-13rem),34rem)] w-full max-w-xl overflow-hidden rounded-3xl bg-header shadow-lg shadow-header/20">
+            <BrandImage
+              name={hero}
+              eager
+              sizes="(min-width: 1280px) 576px, 45vw"
+              className="absolute inset-0 size-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-header/90 via-header/10 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-6 text-white xl:p-8">
+              <p className="text-xl font-bold xl:text-2xl">مهامك اليومية في مكان واحد</p>
+              <p className="mt-1.5 text-sm text-white/80">استلم، سلّم، وتابع كل طلب بخطوات واضحة.</p>
+            </div>
           </div>
         </aside>
       </div>

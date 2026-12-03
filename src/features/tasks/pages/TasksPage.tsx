@@ -9,12 +9,15 @@ import { ErrorState } from '@/shared/components/ErrorState'
 
 import { OrderTaskCard } from '../components/OrderTaskCard'
 import { ReturnTaskCard } from '../components/ReturnTaskCard'
+import { TaskStatusFilter } from '../components/TaskStatusFilter'
 import { TaskTypeTabs } from '../components/TaskTypeTabs'
 import { useTasks } from '../hooks/useTasks'
 import { partitionTasks } from '../lib/groupTasks'
+import { matchesStatusFilter, readStatusFilter } from '../lib/statusFilter'
+import type { StatusFilter } from '../lib/statusFilter'
 import { isTaskFinished } from '../lib/taskLabels'
 import { TASK_TYPES } from '../types'
-import type { TaskType } from '../types'
+import type { TaskStatus, TaskType } from '../types'
 
 /**
  * The employee's work list.
@@ -26,9 +29,11 @@ import type { TaskType } from '../types'
  * Open work is listed first; completed and cancelled work sits in a collapsed section
  * below it, so the screen opens on what the employee still has to do.
  *
- * The type filter lives in the URL rather than in component state, so a reload, a
- * back navigation or a shared link all restore the same view. An unrecognised value
- * in the query string falls back to "all" instead of sending it to the API, where
+ * Two filters, both kept in the URL rather than in component state, so a reload, a
+ * back navigation or a shared link all restore the same view:
+ *   ?type=    sent to the API (it never splits an order's items)
+ *   ?status=  applied here, after grouping, so an order card is never half-filtered
+ * An unrecognised value falls back to "all" instead of reaching the API, where
  * `@IsIn` would reject it with a 400.
  */
 
@@ -39,25 +44,38 @@ function readTypeFilter(raw: string | null): TaskType | 'ALL' {
 export function TasksPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const typeFilter = readTypeFilter(searchParams.get('type'))
+  const statusFilter = readStatusFilter(searchParams.get('status'))
 
   const tasks = useTasks(typeFilter === 'ALL' ? {} : { taskType: typeFilter })
 
-  const handleTypeChange = (next: TaskType | 'ALL') => {
-    // `replace` so flipping tabs does not stack history entries behind the employee.
-    setSearchParams(next === 'ALL' ? {} : { type: next }, { replace: true })
+  const updateFilters = (type: TaskType | 'ALL', status: StatusFilter) => {
+    const next: Record<string, string> = {}
+    if (type !== 'ALL') next.type = type
+    if (status !== 'ALL') next.status = status
+    // `replace` so flipping filters does not stack history entries behind the employee.
+    setSearchParams(next, { replace: true })
   }
 
-  const { outbound, returns } = partitionTasks(tasks.data ?? [])
-  const isEmpty = !tasks.isPending && !tasks.isError && outbound.length === 0 && returns.length === 0
+  const { outbound: allOutbound, returns: allReturns } = partitionTasks(tasks.data ?? [])
 
   // Work still to do comes first; finished work moves into a collapsed section below.
-  // Numbers run through the whole list in that order, so no two cards share one.
+  // Numbers are assigned on the UNFILTERED list, so "طلب 3" stays "طلب 3" whichever
+  // status chip is selected.
+  const sortOpenFirst = <T extends { status: TaskStatus }>(items: T[]) => [
+    ...items.filter((item) => !isTaskFinished(item.status)),
+    ...items.filter((item) => isTaskFinished(item.status)),
+  ]
+  const orderNumber = new Map(sortOpenFirst(allOutbound).map((group, i) => [group.orderId, i + 1]))
+  const returnNumber = new Map(sortOpenFirst(allReturns).map((task, i) => [task.id, i + 1]))
+
+  const outbound = allOutbound.filter((group) => matchesStatusFilter(group.status, statusFilter))
+  const returns = allReturns.filter((task) => matchesStatusFilter(task.status, statusFilter))
+  const isEmpty = !tasks.isPending && !tasks.isError && outbound.length === 0 && returns.length === 0
+
   const openOutbound = outbound.filter((group) => !isTaskFinished(group.status))
   const doneOutbound = outbound.filter((group) => isTaskFinished(group.status))
   const openReturns = returns.filter((task) => !isTaskFinished(task.status))
   const doneReturns = returns.filter((task) => isTaskFinished(task.status))
-  const orderNumber = new Map([...openOutbound, ...doneOutbound].map((group, i) => [group.orderId, i + 1]))
-  const returnNumber = new Map([...openReturns, ...doneReturns].map((task, i) => [task.id, i + 1]))
   const doneCount = doneOutbound.length + doneReturns.length
   const hasOpen = openOutbound.length + openReturns.length > 0
 
@@ -66,7 +84,19 @@ export function TasksPage() {
       <AppBar title="مهامي" actions={<HeaderActions />} />
 
       <main className="mx-auto w-full max-w-3xl px-4 py-4">
-        <TaskTypeTabs value={typeFilter} onChange={handleTypeChange} disabled={tasks.isPending} />
+        <TaskTypeTabs
+          value={typeFilter}
+          onChange={(next) => updateFilters(next, statusFilter)}
+          disabled={tasks.isPending}
+        />
+
+        <div className="mt-3">
+          <TaskStatusFilter
+            value={statusFilter}
+            onChange={(next) => updateFilters(typeFilter, next)}
+            disabled={tasks.isPending}
+          />
+        </div>
 
         <div className="mt-4">
           {tasks.isPending ? <TaskListSkeleton /> : null}
@@ -90,11 +120,15 @@ export function TasksPage() {
                 />
               }
               title="لا توجد مهام"
-              description="لم تُسند إليك أي مهمة ضمن هذا التصنيف حتى الآن."
+              description={
+                statusFilter === 'ALL'
+                  ? 'لم تُسند إليك أي مهمة ضمن هذا التصنيف حتى الآن.'
+                  : 'لا توجد مهام تطابق الفلتر المحدد.'
+              }
             />
           ) : null}
 
-          {!tasks.isPending && !tasks.isError && !isEmpty && !hasOpen ? (
+          {!tasks.isPending && !tasks.isError && !isEmpty && !hasOpen && statusFilter === 'ALL' ? (
             <p className="rounded-xl border border-border bg-white p-4 text-center text-sm text-muted">
               لا توجد مهام جارية. أنهيتَ كل ما أُسند إليك.
             </p>
@@ -123,9 +157,17 @@ export function TasksPage() {
           ) : null}
 
           {doneCount > 0 ? (
-            <details className="group mt-6 rounded-xl border border-border bg-white">
+            <details
+              // Remounted per filter: `open` only seeds the initial state, and a chosen
+              // "completed"/"cancelled" filter should show its results, not hide them.
+              key={statusFilter}
+              open={statusFilter !== 'ALL'}
+              className={`group rounded-xl border border-border bg-white ${hasOpen ? 'mt-6' : ''}`}
+            >
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-secondary">
-                <span>المهام المنتهية ({doneCount})</span>
+                <span>
+                  {statusFilter === 'CANCELLED' ? 'المهام الملغاة' : 'المهام المنتهية'} ({doneCount})
+                </span>
                 <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">
                   ▾
                 </span>
