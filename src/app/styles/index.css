@@ -1,0 +1,15 @@
+/*
+ * Stylesheet entry point — imported once, by `src/app/main.tsx`.
+ *
+ * Order matters:
+ *   1. tailwind — brings in the framework, so `@theme` and `@apply` resolve.
+ *   2. tokens  — the `@theme` block that defines the project's utilities.
+ *   3. base    — document defaults that `@apply` those utilities.
+ *
+ * The Changa font is NOT imported here: a CSS `@import url(...)` is only discovered
+ * after this stylesheet has downloaded, which puts the font at the end of a request
+ * chain. It is loaded from a <link> in `index.html` instead (see `fonts.css`).
+ */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css";

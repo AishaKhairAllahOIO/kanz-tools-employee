@@ -2,11 +2,13 @@
 
 **Repository:** `kanz-tools-employee`
 **Scope:** Employee application only
-**Current phase:** **EMP-0 Foundation — implemented.** No product feature is built.
-**UI solution:** **Tailwind CSS v4.** No Material UI, Chakra, shadcn or any other component library.
-**API contract:** **None available.** No OpenAPI spec, no confirmed endpoints, payloads, response types, status enums or auth behavior. Unknowns are marked `TBD — API contract not available yet.`
-**Last updated:** 2026-11-26
-**Companion documents:** [AI-FRONTEND-ARCHITECTURE-GUIDE.md](./AI-FRONTEND-ARCHITECTURE-GUIDE.md) · [implementation-specs/CONVENTIONS.md](./implementation-specs/CONVENTIONS.md)
+**Current phase:** **EMP-1 Authentication — implemented.** Auth is the only product feature built.
+**UI solution:** **Tailwind CSS v4**, Arabic copy, `dir="rtl"`. No Material UI, Chakra, shadcn or any other component library.
+**API contract:** **`Kanz-Tools-Frontend-Swagger-v1.1.yaml`** (repo root), base path `/api/v1`. It is the only source of truth; no backend repository has been accessed. It covers Auth in full. Everything outside Auth remains unimplemented here.
+**Last updated:** 2026-11-29
+**Companion documents:** [AI-FRONTEND-ARCHITECTURE-GUIDE.md](./AI-FRONTEND-ARCHITECTURE-GUIDE.md) · [implementation-specs/CONVENTIONS.md](./implementation-specs/CONVENTIONS.md) · [EMPLOYEE-AUTH-API.md](./EMPLOYEE-AUTH-API.md)
+
+> **⚠️ Sections written before the Swagger arrived are partly outdated.** §9 (route map), §11 (API information) and §13 (data models) describe an **orders** model; the contract instead models the employee's work as **Delivery Tasks**. Those sections are left as-is because re-planning EMP-2…EMP-5 is not part of EMP-1 — treat them as superseded by the Swagger wherever they disagree. §10 below **has** been corrected.
 
 > **Terminology:** the team calls this application **Employee**. The planning images label the same actor "EMPLOYER". They are the same person — the field agent who carries out an assigned rental order. This document uses *employee* throughout; quotes from the images keep their original wording.
 
@@ -406,26 +408,34 @@ The shell is slot-based in `shared/layout/AppShell.tsx` and receives its nav ite
 
 **The frontend consumes authentication. It does not implement it.** No token signing, no password handling, no session logic beyond storing what the API returns.
 
-| Concern | Requirement | Status |
-|---|---|---|
-| Login | RHF + Zod form → mutation → store session → navigate to the validated `redirect` or `/orders`, with `replace` | Design fixed; fields **[TBD Q2]** |
-| Credential fields | The image says "name, phone" — unusual as a credential pair | **[TBD Q2]** |
-| Client validation | Zod mirrors known server rules for fast feedback. The server stays authoritative. | Design fixed |
-| Token storage | Zustand `persist` with `partialize` so only `{ token, employee }` is stored — never actions | Design fixed |
-| Storage risk | `localStorage` is XSS-exposed. **Prefer an httpOnly cookie if the API supports it.** | **[TBD Q3]** |
-| Request interceptor | Reads the token via `useSessionStore.getState()` and sets `Authorization: Bearer <token>` | Header scheme **[TBD Q3]** |
-| Bootstrap | On startup with a stored token, call the "current employee" endpoint and refresh the stored identity | Endpoint **[TBD Q3]** |
-| Bootstrap UI | Full-screen loader while bootstrap is pending, so protected content never flashes | Design fixed |
-| `RequireAuth` | Renders `<Outlet/>`, or redirects to `/login` with the intended path and search in a `redirect` query param | Design fixed |
-| `PublicOnly` | Redirects an authenticated employee away from `/login` to `/orders` | Design fixed |
-| Safe redirect | `safeRedirect()` accepts only same-origin relative paths: must start with a single `/`, not `//`, no scheme. Otherwise fall back to `/orders`. | Design fixed |
-| Sign-out | Clear the session store **and** `queryClient.clear()`, then navigate to `/login`. Server call only if the API requires one. | **[TBD Q3]** |
-| Expired session | Any 401 on an authenticated request → clear session, clear cache, show **one** warning, redirect to login preserving `redirect` | Design fixed |
-| Login-401 exemption | A 401 from the login endpoint shows an inline error and must not trigger the expired-session flow | Design fixed |
-| Single handler | **One** `handleUnauthorized()` in `shared/api/`, called by the axios interceptor and any other transport. Never duplicated. | Design fixed |
-| Duplicate toasts | Guard with a module flag reset when the session is cleared, plus de-duplication in the toast mechanism | Design fixed |
+**Implemented in EMP-1.** Full detail, including every endpoint and all thirteen contract ambiguities, is in [EMPLOYEE-AUTH-API.md](./EMPLOYEE-AUTH-API.md). This table is the summary.
 
-**Never log tokens, passwords, or full auth responses. Never place a token in a URL.**
+| Concern | Behavior | Status |
+|---|---|---|
+| Credential fields | **`phone` (8–30) + `password` (max 72, no minimum)** — `LoginRequest` | [Known] |
+| Login | RHF + Zod → mutation → **role check** → store session → navigate to the validated `redirect` or `/`, with `replace` | Built |
+| **Employee role gate** | `POST /auth/login` is platform-wide and role-agnostic. A session is accepted only when `user.roles` includes `EMPLOYEE`; missing, `null` or `[]` is rejected. Checked **before** the store is written. No redirect to another app. | Built |
+| Client validation | Zod mirrors Swagger constraints only — **no phone regex, no password complexity rule** | Built |
+| Token storage | Zustand `persist` + `partialize`: `{ accessToken, refreshToken, user, tokenType, expiresIn }` only | Built |
+| Storage risk | `localStorage` is XSS-exposed. **An httpOnly cookie is not available** — the contract returns both tokens in the body. Risk accepted and documented. | [Known] — supersedes the earlier "prefer a cookie" note |
+| Request interceptor | Reads the token via `useSessionStore.getState()`, sets `Authorization: Bearer <token>`. Attached to protected requests **only**; public auth endpoints use a separate interceptor-free client. | Built |
+| **Bootstrap** | **None.** There is no Employee current-user endpoint — `/account/me` is `x-roles: [CLIENT]`. `user` comes from `AuthSession` and is refreshed on every rotation. | **Supersedes the earlier `/me` bootstrap design** |
+| Bootstrap UI | **No bootstrap loader**, because there is no bootstrap request | Supersedes earlier |
+| **Refresh rotation** | `POST /auth/refresh-token` with the token in the **body**, never as a Bearer. Both tokens are replaced on success. | Built |
+| **Single-flight refresh** | At most one refresh in flight; concurrent 401s await the same promise; each request replays exactly once; the rotated pair is persisted before any retry. A duplicate refresh would return `TOKEN_REUSED`, which revokes **every** session the user has. | Built |
+| `RequireAuth` | Renders `<Outlet/>`, or redirects to `/login?redirect=<pathname+search>` | Built |
+| `PublicOnly` | Redirects an authenticated employee away from the auth pages to `/` | Built |
+| Safe redirect | `safeRedirect()` accepts only same-origin relative paths; rejects `//host`, any scheme, backslashes and control characters. Falls back to `/`. | Built |
+| Sign-out | `POST /auth/logout` (Bearer + token in body), then clear session, clear query cache, navigate to login — **even if the server call fails**. Excluded from refresh-and-retry. | Built |
+| Expired session | Any 401 on an authenticated request → one refresh attempt → on failure clear session, clear cache, **one** notice, redirect to login | Built |
+| Login-401 exemption | Login runs on the interceptor-free client, so `INVALID_CREDENTIALS` shows inline and can never trigger the expired-session flow | Built |
+| Single handler | **One** `handleSessionExpired()` in `shared/api/authBridge.ts`, used by every transport. Latched, so a burst of failures yields one notice. | Built |
+| Layer boundary | `shared` may not import `features`, so the interceptor reaches the refresh function by **dependency injection**: `shared/api/authBridge.ts` owns the mechanism, `app/setupAuthBridge.ts` injects the implementation at startup. | Built |
+| Password reset | `/auth/forgot-password` → `/auth/forgot-password/verify-otp` → `/auth/reset-password`, plus `/auth/resend-otp` (`PASSWORD_RESET` only). `phone` and `resetToken` are held **in memory only**. | Built |
+
+**Never log tokens, passwords, reset tokens or full auth responses. Never place a token in a URL.**
+
+**Registration is not implemented** (`/auth/register`, `/auth/verify-otp`): employee accounts are created by an administrator via `POST /admin/employees`.
 
 ---
 
@@ -437,9 +447,14 @@ Only the *shape of the need* is known, from the planning images. **No path, meth
 
 | # | Capability the Employee frontend requires | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|---|---|
-| A1 | Employee login | TBD | **TBD** | TBD *(name + phone? username + password?)* | TBD *(token + employee)* | TBD |
-| A2 | Current authenticated employee (bootstrap) | TBD | **TBD** | — | TBD `Employee` | TBD |
-| A3 | Sign-out *(if the API is stateful)* | TBD | **TBD** | — | TBD | TBD |
+| A1 | Employee login | **POST** | **`/auth/login`** | **`{ phone, password }`** | **`AuthSession`** | INVALID_CREDENTIALS 401 · PHONE_NOT_VERIFIED / ACCOUNT_DISABLED 403 · VALIDATION_ERROR 422 · 429 |
+| A2 | Current authenticated employee (bootstrap) | — | **No such endpoint** | — | — | — |
+| A3 | Sign-out | **POST** | **`/auth/logout`** | **`{ refreshToken }`** + Bearer | `{ message }` | 401 · 422 · 429 |
+| A4 | Refresh token (rotating) | **POST** | **`/auth/refresh-token`** | **`{ refreshToken }`** in the body | **`AuthSession`** (new pair) | TOKEN_INVALID / TOKEN_EXPIRED / TOKEN_REUSED 401 |
+| A5 | Forgot password | **POST** | **`/auth/forgot-password`** | **`{ phone }`** | `OtpSentResponse` | 422 · 429 |
+| A6 | Verify reset OTP | **POST** | **`/auth/forgot-password/verify-otp`** | **`{ phone, otp }`** | `PasswordResetTokenResponse` | OTP_INVALID / OTP_EXPIRED / OTP_ALREADY_USED 422 · OTP_ATTEMPTS_EXCEEDED 429 |
+| A7 | Resend reset OTP | **POST** | **`/auth/resend-otp`** | **`{ phone, purpose: 'PASSWORD_RESET' }`** | `OtpSentResponse` | 422 · 429 |
+| A8 | Reset password | **POST** | **`/auth/reset-password`** | **`{ resetToken, newPassword, passwordConfirmation }`** | `{ message }` | RESET_TOKEN_INVALID 401 · 422 · 429 |
 | P1 | Get employee profile | TBD | **TBD** | — | TBD `EmployeeProfile` | TBD |
 | P2 | Update employee profile (name, phone) | TBD | **TBD** | TBD | TBD `EmployeeProfile` | TBD |
 | P3 | Upload profile image *(if supported)* | TBD | **TBD** | TBD *(multipart?)* | TBD | TBD |
@@ -448,7 +463,11 @@ Only the *shape of the need* is known, from the planning images. **No path, meth
 | O3 | Advance an order's status | TBD | **TBD** | TBD *(target status? action name?)* | TBD `OrderDetails` | TBD |
 | F1 | Submit service feedback *(conditional)* | TBD | **TBD** | TBD *(stars 1–5 + text)* | TBD | TBD |
 
-**O1 must be scoped to the authenticated employee server-side.** The frontend must never filter another employee's orders out of a full list — that is an authorization boundary, not a UI concern. *(Requirement, to be confirmed.)*
+> **The A* rows are [Known]** — taken from `Kanz-Tools-Frontend-Swagger-v1.1.yaml` and implemented in EMP-1; see [EMPLOYEE-AUTH-API.md](./EMPLOYEE-AUTH-API.md). **A2 is resolved as "no such endpoint":** `/account/me` exists but is `x-roles: [CLIENT]`, so it is not used and no Employee `/me` was invented.
+>
+> **The P\*, O\* and F\* rows remain TBD and are additionally out of date**: they describe an *orders* model, while the Swagger models the employee's work as **Delivery Tasks** (`/delivery/tasks`), with Condition Reports, insurance settlement and payouts as separate resources. Re-planning those is EMP-2's job, not EMP-1's.
+
+**O1 must be scoped to the authenticated employee server-side.** The frontend must never filter another employee's work out of a full list — that is an authorization boundary, not a UI concern. *(Requirement, to be confirmed.)*
 
 ### 11.2 Error handling rules (independent of the contract)
 
@@ -484,15 +503,15 @@ Only the *shape of the need* is known, from the planning images. **No path, meth
 | # | Question | Blocks |
 |---|---|---|
 | **Q1** | What is the API base URL for local, staging and production? Is there a dev-proxy convention the three frontends share? | EMP-0 |
-| **Q2** | **Employee login: what are the exact credential fields?** The planning image says "name, phone", which is not a credential pair. Is it username + password? Phone + password? Phone + OTP? Exact field names and validation rules, please. | EMP-1 |
-| **Q3** | Auth mechanics: token type and header scheme; token lifetime and refresh (if any); is there a "current employee" endpoint for bootstrap; is sign-out a server call; can the API set an httpOnly cookie instead of returning a bearer token? | EMP-1 |
+| ~~**Q2**~~ | ✅ **ANSWERED by the Swagger.** Credentials are **`phone` (8–30) + `password` (max 72, no minimum)**. No phone format and no complexity rule are specified, so none is enforced client-side. | Closed |
+| ~~**Q3**~~ | ✅ **ANSWERED by the Swagger.** Bearer JWT in `Authorization`; `expiresIn` carries the access-token lifetime (and is itself optional); refresh is `POST /auth/refresh-token` with the token **in the body**, rotating both tokens; sign-out **is** a server call (`POST /auth/logout`, Bearer + token in body); **no httpOnly cookie** — both tokens are returned in the response body; **no Employee "current user" endpoint exists**, so there is no bootstrap request. Residual ambiguities are catalogued as A1–A13 in [EMPLOYEE-AUTH-API.md §12](./EMPLOYEE-AUTH-API.md). | Closed |
 | **Q4** | Employee profile: exact returned fields. Are `image`, `location` and `age` supported? Is profile-image upload supported, with what endpoint and content type? Which fields are editable? | EMP-5 |
 | **Q5** | **Order status: the exact wire values.** The image spells them `pending` / `sended` / `recived` — are those the literal API values, typos to be corrected, or numeric codes? | EMP-2 |
 | **Q6** | **Which transitions may the employee perform?** The image shows "if (sended) → reviewed → recived" for the employee, and "if (pending) → reviewed → sended" for the client. Does the employee ever set `sended`, or only `recived`? Does the API return the allowed next action per order, or must the frontend derive it? *(Strong preference: the API returns it.)* | EMP-4 |
 | **Q7** | **Does the Employee application own a rating/feedback feature?** Image 1 says yes; image 2 implies it belongs to the client. If the employee rates, what is rated — the client, or the completed job — and what is the endpoint? | EMP-7 / scope |
 | **Q8** | Orders list: is it paginated? Filterable by status? Sortable? What are the parameter names? Is the list already scoped server-side to the authenticated employee? | EMP-2 |
 | **Q9** | Order location: text address, coordinates, or both? Which map provider is intended, and who supplies the API key? Is a map required for the MVP? | EMP-3 / EMP-8 |
-| **Q10** | What is the standard error envelope, and the validation-detail shape for a 400? A single example response would unblock `shared/api/errors.ts`. | EMP-0 |
+| ~~**Q10**~~ | ✅ **ANSWERED by the Swagger.** Errors are `{ error: { code, message, details[{ field, message }], context, requestId } }` with a stable `ErrorCode` enum; `X-Request-Id` on every error and `Retry-After` on 429. Implemented in `shared/api/errors.ts`; clients branch on `code`, never on message text. | Closed |
 | **Q11** | Money fields (`price`, `insurance`, `extra price`): what currency, what numeric type (string, integer minor units, float), and who formats them? | EMP-2 |
 | **Q12** | Ordered products in an order: exactly which fields are returned (name, image, quantity, per-item price)? | EMP-3 |
 
@@ -736,8 +755,12 @@ Once the MVP is complete, demo it **on a phone or at 390 px**, in this order:
 
 ## 20. Status of this document
 
-**Current phase: EMP-0 Foundation, implemented.** The build configuration, layer structure, router, React Query client, Axios client and Tailwind setup exist and are verified by `npm run build` and `npm run lint`.
+**Current phase: EMP-1 Authentication, implemented.** The EMP-0 foundation plus the full Auth surface — login with Employee-role gating, OTP password reset, single-flight refresh rotation, logout, guards, session storage and error handling — exist and pass `npx tsc -b`, `npm run lint` and `npm run build`.
 
-**No product feature exists.** There is no login, no orders view, no profile behavior, no feedback, no store, no endpoint function, no mock data and no placeholder business logic. Sections 5 and 9–14 describe a design, not shipped code. The only screen that renders is a clearly labelled temporary placeholder, removed in EMP-1.
+**Runtime behavior is unverified.** No backend is reachable from the development environment and no Employee account is available, so nothing in the Auth flow has been exercised against a live API. See [EMP-1-auth/SPEC.md §14](./implementation-specs/EMP-1-auth/SPEC.md).
 
-The document is updated when a `[TBD]` becomes `[Known]`, and the matching spec is unblocked at that moment. **Answering §12 is the critical path — not writing code.** EMP-1 is blocked on Q2 and Q3; EMP-4 is blocked on Q6; the feedback feature's existence depends on Q7.
+**No other product feature exists.** There is no task list, no profile behavior, no condition reports, no insurance or payout logic, no mock data and no placeholder business logic. The only signed-in screen is a clearly labelled temporary placeholder, replaced in EMP-2.
+
+**Sections 9, 11 (P\*/O\*/F\* rows) and 13 are superseded by the Swagger** wherever they describe an *orders* model: the contract models the employee's work as **Delivery Tasks**. They are left in place as a record of the pre-contract plan and will be rewritten when EMP-2 is scoped. §10 and the Auth rows of §11–12 **have** been brought in line.
+
+Q2, Q3 and Q10 are closed. Open questions now live in [EMPLOYEE-AUTH-API.md §12](./EMPLOYEE-AUTH-API.md) (A1–A13); the most consequential is **A1** — is `roles` always returned on login? The entire Employee gate rests on it.

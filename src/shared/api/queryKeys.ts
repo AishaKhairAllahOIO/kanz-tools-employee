@@ -1,30 +1,48 @@
 /**
- * The central React Query key factory — EMP-0.
+ * The central React Query key factory.
  *
  * Rule: no literal query key anywhere in the application. Every key comes from here,
- * so that prefix invalidation stays predictable (invalidating ['orders'] also
- * refreshes ['orders','detail',id]).
+ * so prefix invalidation stays predictable — invalidating `['tasks']` also refreshes
+ * `['tasks','detail',id]`.
  *
- * Keys are namespaced by product area. They describe what the *frontend* caches and
- * are not a statement about backend endpoints, which are
- * TBD — API contract not available yet.
- *
- * Each namespace is filled in by its owning spec:
- *   session -> EMP-1    profile -> EMP-5    orders -> EMP-2 / EMP-3
+ * Keys describe what the FRONTEND caches. They are namespaced by product area and
+ * are not a statement about backend route shapes.
  */
 export const queryKeys = {
-  session: {
-    all: ['session'] as const,
+  /** `GET /account/me`. */
+  account: {
+    all: ['account'] as const,
+    me: () => [...queryKeys.account.all, 'me'] as const,
   },
-  profile: {
-    all: ['profile'] as const,
+
+  /** `GET /delivery/tasks` and `/delivery/tasks/{taskId}`. */
+  tasks: {
+    all: ['tasks'] as const,
+    list: (filters: { taskType?: string; status?: string }) =>
+      [...queryKeys.tasks.all, 'list', filters] as const,
+    detail: (taskId: string) => [...queryKeys.tasks.all, 'detail', taskId] as const,
   },
-  orders: {
-    all: ['orders'] as const,
+
+  /** `GET /orders/{orderId}/condition-inspections`. */
+  inspections: {
+    all: ['inspections'] as const,
+    byOrder: (orderId: string) => [...queryKeys.inspections.all, 'order', orderId] as const,
+    detail: (inspectionId: string) =>
+      [...queryKeys.inspections.all, 'detail', inspectionId] as const,
+  },
+
+  /**
+   * Client-side facts the workflow endpoints give no way to read back.
+   *
+   * There is no `GET` for a settlement or for a "missing" return event, so what the
+   * app learns from a successful command is kept here for the rest of the session.
+   * These entries are written with `setQueryData` and never fetched.
+   */
+  workflow: {
+    all: ['workflow'] as const,
+    settlement: (orderItemId: string) =>
+      [...queryKeys.workflow.all, 'settlement', orderItemId] as const,
+    reportedMissing: (taskId: string) =>
+      [...queryKeys.workflow.all, 'missing', taskId] as const,
   },
 } as const
-
-// TODO(EMP-1..EMP-5): extend each namespace with its concrete keys, e.g.
-//   orders.list(filters) -> [...queryKeys.orders.all, 'list', filters] as const
-//   orders.detail(id)    -> [...queryKeys.orders.all, 'detail', id] as const
-// Added alongside the hooks that consume them, once the endpoints are confirmed.

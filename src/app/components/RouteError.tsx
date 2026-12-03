@@ -21,10 +21,10 @@ export function RouteError() {
   if (isChunkLoadError(error)) {
     return (
       <ErrorState
-        title="A new version is available"
-        message="Reload the page to pick up the latest version of the app."
+        title="يتوفر إصدار جديد"
+        message="أعد تحميل الصفحة للحصول على أحدث إصدار من التطبيق."
         onRetry={() => window.location.reload()}
-        retryLabel="Reload"
+        retryLabel="إعادة التحميل"
       />
     )
   }
@@ -32,19 +32,19 @@ export function RouteError() {
   if (isRouteErrorResponse(error)) {
     return (
       <ErrorState
-        title={`Error ${error.status}`}
-        message="That page could not be opened."
+        title={`خطأ ${error.status}`}
+        message="تعذّر فتح هذه الصفحة."
         onRetry={() => window.location.reload()}
-        retryLabel="Reload"
+        retryLabel="إعادة التحميل"
       />
     )
   }
 
   return (
     <ErrorState
-      message="Something went wrong while opening this page."
+      message="حدث خطأ أثناء فتح هذه الصفحة."
       onRetry={() => window.location.reload()}
-      retryLabel="Reload"
+      retryLabel="إعادة التحميل"
     />
   )
 }

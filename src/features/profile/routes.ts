@@ -1,12 +1,16 @@
+import { createElement } from 'react'
 import type { RouteObject } from 'react-router-dom'
 
+import { paths } from '@/shared/config/paths'
+import { lazyPage } from '@/shared/lib/lazyPage'
+
 /**
- * Routes owned by the "profile" feature — employee profile (view and edit).
+ * Routes owned by the "profile" feature — the employee's own account screen.
  *
- * Empty by design at EMP-0. This feature has no pages yet, and none will be invented:
- * the API contract is TBD — API contract not available yet.
- *
- * TODO(EMP-5): add the lazy page objects and their RouteObject entries here.
- * The "app" layer mounts this array; it never defines these routes itself.
+ * A signed-in route: the app layer mounts this array inside its `RequireAuth` layout
+ * route. The page is lazy and never re-exported from `index.ts`, so it stays out of
+ * the main bundle.
  */
-export const profileRoutes: RouteObject[] = []
+export const ProfilePage = lazyPage(() => import('./pages/ProfilePage'), (m) => m.ProfilePage)
+
+export const profileRoutes: RouteObject[] = [{ path: paths.profile, element: createElement(ProfilePage) }]

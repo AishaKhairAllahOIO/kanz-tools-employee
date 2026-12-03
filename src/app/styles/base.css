@@ -1,0 +1,74 @@
+/*
+ * Base layer — Kanz Tools Employee.
+ *
+ * Document-wide defaults only. Anything that belongs to one screen belongs in that
+ * screen's component, not here.
+ *
+ * Direction: the document is `lang="ar" dir="rtl"` (index.html). Components use
+ * Tailwind's LOGICAL utilities (ps/pe, ms/me, text-start/text-end, border-s/border-e)
+ * so layout follows the document direction. Content that is inherently left-to-right
+ * (phone numbers, OTP codes) is marked `dir="ltr"` on the individual element.
+ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh bg-white font-sans text-secondary antialiased;
+  }
+
+  /* Never remove a focus indicator without providing a replacement. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  /*
+   * Latin-by-nature values inside an RTL document: phone numbers, OTP codes.
+   * Applied per element with dir="ltr"; this keeps their alignment sensible too.
+   */
+  [dir="ltr"] {
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Text fields: no outline ring, only a border colour change.
+ *
+ * The global `:focus-visible` outline above is right for buttons and links, but on a
+ * bordered field it stacks a second orange line outside the border. Fields already
+ * signal focus by turning their own border primary (or error, when invalid), so the
+ * ring is removed here, once, for every field in the app.
+ *
+ * Unlayered on purpose: it must beat the utility classes on the individual inputs, and
+ * unlayered rules outrank everything inside a Tailwind layer. Checkboxes and radios are
+ * excluded — they have no text border to carry the focus signal.
+ */
+input:not([type="checkbox"]):not([type="radio"]):focus,
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--color-primary);
+}
+
+input[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus,
+select[aria-invalid="true"]:focus {
+  border-color: var(--color-error);
+}

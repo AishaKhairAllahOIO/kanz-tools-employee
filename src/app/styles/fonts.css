@@ -1,0 +1,8 @@
+/*
+ * Brand typeface — Changa, the face used in the Kanz Tools design.
+ *
+ * Not imported by `index.css` any more. The font is requested from `index.html`
+ * (preconnect + stylesheet link, `display=swap`), which starts the download in
+ * parallel with this app's own CSS instead of after it. Only the weights the interface
+ * uses are requested: 400, 500, 600 and 700. Kept as the record of that decision.
+ */

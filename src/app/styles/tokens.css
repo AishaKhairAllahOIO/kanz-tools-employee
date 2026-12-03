@@ -1,0 +1,51 @@
+/*
+ * Design tokens — Kanz Tools Employee.
+ *
+ * Taken from the Kanz Tools design. This is a Tailwind v4 `@theme` block, not a
+ * plain `:root`: every custom property here becomes a utility, so `--color-primary`
+ * gives `bg-primary`, `text-primary`, `border-primary`, and so on.
+ *
+ * Components use these utilities. A raw hex value in a component is a bug.
+ */
+@theme {
+  /* Brand ------------------------------------------------------------------ */
+
+  /** Orange. Primary actions: submit buttons, active states. */
+  --color-primary: #ff8b00;
+  /** Pale orange. Primary tint for chips and hover surfaces. */
+  --color-primary-soft: #fff0d8;
+
+  /** Navy. The top bar across every screen. */
+  --color-header: #414066;
+  /** Dark slate. Headings and body text. */
+  --color-secondary: #2d3748;
+
+  /** Teal. Secondary accent. */
+  --color-accent: #0da3a3;
+
+  /* Surfaces --------------------------------------------------------------- */
+
+  /** Pale blue. The page background behind the auth cards. */
+  --color-surface: #ebf6ff;
+  /** Warm off-white. Alternate section background. */
+  --color-surface-warm: #fff9ee;
+  /** Near-white. Cards sitting on `surface`. */
+  --color-white-soft: #f7f7ff;
+
+  /* Lines and secondary text ----------------------------------------------- */
+
+  /** Muted blue-grey. Labels, helper text, placeholders. */
+  --color-muted: #8da6c4;
+  /** Input and card borders. */
+  --color-border: #d7e3ee;
+
+  /* Status ----------------------------------------------------------------- */
+
+  --color-error: #dc2626;
+  --color-success: #16803c;
+
+  /* Type ------------------------------------------------------------------- */
+
+  --font-sans: "Changa", "Segoe UI", Tahoma, "Noto Sans Arabic", ui-sans-serif,
+    system-ui, sans-serif;
+}
