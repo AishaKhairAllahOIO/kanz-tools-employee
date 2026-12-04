@@ -2,11 +2,12 @@ import { STATUS_FILTERS, STATUS_FILTER_LABELS } from '../lib/statusFilter'
 import type { StatusFilter } from '../lib/statusFilter'
 
 /**
- * The status chips under the type tabs.
+ * The status chips, the secondary filter next to the type control.
  *
- * Deliberately lighter than the type tabs (outlined chips, not a filled segmented
- * control) so the two rows read as primary and secondary filters. The row scrolls
- * sideways instead of wrapping if a narrow screen cannot fit all four.
+ * Navy when selected, not orange, so they never compete with the type control: orange
+ * is the primary filter, navy the secondary one. Labelled "كل الحالات" rather than a
+ * second "الكل", so the two "all" options are told apart. The row scrolls sideways
+ * instead of wrapping if a narrow screen cannot fit all four.
  */
 interface TaskStatusFilterProps {
   value: StatusFilter
@@ -14,31 +15,45 @@ interface TaskStatusFilterProps {
   disabled?: boolean
 }
 
+/** Colour cue per bucket, matching the status badges on the cards. */
+const DOT: Record<StatusFilter, string | null> = {
+  ALL: null,
+  OPEN: 'bg-primary',
+  COMPLETED: 'bg-success',
+  CANCELLED: 'bg-error',
+}
+
 export function TaskStatusFilter({ value, onChange, disabled = false }: TaskStatusFilterProps) {
   return (
-    <div role="group" aria-label="حالة المهمة" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-      {STATUS_FILTERS.map((filter) => {
-        const isSelected = filter === value
+    <div className="flex min-w-0 items-center gap-2">
+      <span className="shrink-0 text-xs font-semibold text-muted">الحالة</span>
 
-        return (
-          <button
-            key={filter}
-            type="button"
-            aria-pressed={isSelected}
-            disabled={disabled}
-            onClick={() => onChange(filter)}
-            className={[
-              'min-h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
-              'disabled:cursor-not-allowed disabled:opacity-60',
-              isSelected
-                ? 'border-primary bg-primary-soft text-secondary'
-                : 'border-border bg-white text-muted hover:border-primary/50 hover:text-secondary',
-            ].join(' ')}
-          >
-            {STATUS_FILTER_LABELS[filter]}
-          </button>
-        )
-      })}
+      <div role="group" aria-label="حالة المهمة" className="flex gap-1.5 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {STATUS_FILTERS.map((filter) => {
+          const isSelected = filter === value
+          const dot = DOT[filter]
+
+          return (
+            <button
+              key={filter}
+              type="button"
+              aria-pressed={isSelected}
+              disabled={disabled}
+              onClick={() => onChange(filter)}
+              className={[
+                'inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors duration-200',
+                'disabled:cursor-not-allowed disabled:opacity-60',
+                isSelected
+                  ? 'border-secondary bg-secondary text-white'
+                  : 'border-border bg-white text-secondary/80 hover:border-secondary/40 hover:text-secondary',
+              ].join(' ')}
+            >
+              {dot ? <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} /> : null}
+              {STATUS_FILTER_LABELS[filter]}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }

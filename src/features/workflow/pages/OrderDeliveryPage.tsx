@@ -9,6 +9,7 @@ import { ErrorState } from '@/shared/components/ErrorState'
 import { LoadingScreen } from '@/shared/components/LoadingScreen'
 import { paths } from '@/shared/config/paths'
 
+import { DeliveredCelebration } from '../components/DeliveredCelebration'
 import { DispatchPanel } from '../components/DispatchPanel'
 import { HandoverPanel } from '../components/HandoverPanel'
 import { StepCard } from '../components/StepCard'
@@ -160,6 +161,8 @@ function OrderDeliveryView({ orderId }: { orderId: string }) {
           {handoverState === 'current' ? <HandoverPanel orderId={orderId} /> : null}
         </StepCard>
       </main>
+
+      <DeliveredCelebration delivered={delivered} />
     </div>
   )
 }

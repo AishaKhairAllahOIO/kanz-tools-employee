@@ -43,3 +43,15 @@ export function isTaskActionable(status: TaskStatus): boolean {
 export function isTaskFinished(status: TaskStatus): boolean {
   return status === 'COMPLETED' || status === 'CANCELLED'
 }
+
+/**
+ * How far along a status is, 0..1, for the tape strip on a card. A rough visual cue,
+ * not a measured quantity: assigned has barely started, in progress is past halfway.
+ */
+export const TASK_STATUS_PROGRESS: Record<TaskStatus, number> = {
+  PENDING: 0,
+  ASSIGNED: 0.25,
+  IN_PROGRESS: 0.6,
+  COMPLETED: 1,
+  CANCELLED: 0,
+}

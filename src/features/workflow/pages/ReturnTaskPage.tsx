@@ -10,12 +10,12 @@ import { ErrorState } from '@/shared/components/ErrorState'
 import { LoadingScreen } from '@/shared/components/LoadingScreen'
 import { paths } from '@/shared/config/paths'
 
+import { AutoSettlement } from '../components/AutoSettlement'
 import { CompanyArrivalPanel } from '../components/CompanyArrivalPanel'
 import { ReturnPickupPanel } from '../components/ReturnPickupPanel'
-import { SettlementPanel } from '../components/SettlementPanel'
 import { StepCard } from '../components/StepCard'
 import type { StepState } from '../components/StepCard'
-import { useReportedMissing } from '../hooks/useWorkflow'
+import { usePendingSettlement, useReportedMissing } from '../hooks/useWorkflow'
 
 /**
  * The return journey of one unit: collect it, bring it to the company, settle the
@@ -74,6 +74,7 @@ function ReturnTaskLoader({ taskId }: { taskId: string }) {
 function ReturnTaskView({ task }: { task: DeliveryTaskDetail }) {
   const inspections = useOrderInspections(task.orderId)
   const reportedMissing = useReportedMissing(task.id)
+  const settlement = usePendingSettlement(task.id)
 
   const collected = task.status === 'IN_PROGRESS' || task.status === 'COMPLETED'
   const arrived = task.status === 'COMPLETED'
@@ -84,7 +85,6 @@ function ReturnTaskView({ task }: { task: DeliveryTaskDetail }) {
 
   const pickupState: StepState = collected ? 'done' : 'current'
   const arrivalState: StepState = arrived ? 'done' : collected ? 'current' : 'upcoming'
-  const settleState: StepState = collected ? 'current' : 'upcoming'
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 py-4 pb-10">
@@ -109,7 +109,19 @@ function ReturnTaskView({ task }: { task: DeliveryTaskDetail }) {
         {task.status === 'ASSIGNED' && !reportedMissing ? (
           <ReturnPickupPanel taskId={task.id} orderId={task.orderId} unitId={task.unitId} />
         ) : null}
+        {returnReport ? (
+          <Link
+            to={paths.inspectionDetail(returnReport.id)}
+            className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+          >
+            عرض فحص الإرجاع
+          </Link>
+        ) : null}
       </StepCard>
+
+      {settlement.pending && returnReport ? (
+        <AutoSettlement orderId={task.orderId} report={returnReport} onDone={settlement.clear} />
+      ) : null}
 
       <StepCard
         number={2}
@@ -119,37 +131,6 @@ function ReturnTaskView({ task }: { task: DeliveryTaskDetail }) {
       >
         {task.status === 'IN_PROGRESS' ? (
           <CompanyArrivalPanel taskId={task.id} unitId={task.unitId} />
-        ) : null}
-      </StepCard>
-
-      <StepCard
-        number={3}
-        title="تسوية التأمين"
-        state={settleState}
-        summary={collected ? undefined : 'تُفتح بعد استلام القطعة.'}
-      >
-        {collected && inspections.isPending ? <p className="text-sm text-muted">جارٍ التحميل…</p> : null}
-        {collected && inspections.isError ? (
-          <ErrorState
-            message={getErrorMessage(inspections.error)}
-            onRetry={() => {
-              void inspections.refetch()
-            }}
-          />
-        ) : null}
-        {collected && returnReport ? (
-          <SettlementPanel orderId={task.orderId} report={returnReport} />
-        ) : null}
-        {collected && inspections.data && !returnReport ? (
-          <p className="text-sm text-muted">لا يوجد فحص إرجاع لهذه القطعة بعد.</p>
-        ) : null}
-        {returnReport ? (
-          <Link
-            to={paths.inspectionDetail(returnReport.id)}
-            className="text-sm font-medium text-primary underline-offset-2 hover:underline"
-          >
-            عرض فحص الإرجاع
-          </Link>
         ) : null}
       </StepCard>
     </main>

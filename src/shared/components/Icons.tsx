@@ -71,3 +71,26 @@ export const UserIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7" />
   </Icon>
 )
+
+export const BellIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon {...props}>
+    <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
+    <path d="M10 20a2 2 0 0 0 4 0" />
+  </Icon>
+)
+
+/** A return: an arrow turning back on itself. */
+export const ReturnIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon {...props}>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </Icon>
+)
+
+/** Two ticks: "everything is read". */
+export const CheckAllIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon {...props}>
+    <path d="M18 6 7 17l-5-5" />
+    <path d="m22 10-7.5 7.5L13 16" />
+  </Icon>
+)

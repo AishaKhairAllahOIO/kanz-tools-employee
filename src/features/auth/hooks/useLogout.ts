@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 
+import { disablePush } from '@/features/notifications'
 import { resetSessionExpiryLatch } from '@/shared/api/authBridge'
 import { paths } from '@/shared/config/paths'
 import { useSessionStore } from '@/shared/stores/sessionStore'
@@ -34,6 +35,9 @@ export function useLogout() {
 
       // No token to revoke (already cleared elsewhere): skip the call, still sign out.
       if (!refreshToken) return null
+
+      // Stop push for this device while the access token still works; never blocks.
+      await disablePush()
 
       return authApi.logout({ refreshToken })
     },

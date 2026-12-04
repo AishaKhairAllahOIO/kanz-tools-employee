@@ -4,6 +4,7 @@ import { HeaderActions } from '@/features/account'
 import { getErrorMessage } from '@/shared/api/errors'
 import { AppBar } from '@/shared/components/AppBar'
 import { ErrorState } from '@/shared/components/ErrorState'
+import { ChevronIcon } from '@/shared/components/Icons'
 import { LoadingScreen } from '@/shared/components/LoadingScreen'
 import { paths } from '@/shared/config/paths'
 import { formatDateTime } from '@/shared/lib/formatDateTime'
@@ -70,7 +71,7 @@ function TaskDetail({ taskId }: { taskId: string }) {
         />
 
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-4">
-        <section className="rounded-xl border border-border bg-white p-4">
+        <section className="animate-card-in rounded-2xl border border-border bg-white p-4 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <h2 className="font-semibold text-secondary">{TASK_TYPE_LABELS[data.taskType]}</h2>
             <TaskStatusBadge status={data.status} />
@@ -83,10 +84,15 @@ function TaskDetail({ taskId }: { taskId: string }) {
             {data.startedAt ? <Row label="بدأت في">{formatDateTime(data.startedAt)}</Row> : null}
             {data.completedAt ? <Row label="اكتملت في">{formatDateTime(data.completedAt)}</Row> : null}
           </dl>
-        </section>
 
-        <InspectionAction task={data} />
-        <WorkflowAction task={data} />
+          {/* The next step sits on the card it acts on, compact, at the end of the row. */}
+          {canInspect(data) || canFollow(data) ? (
+            <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
+              {canInspect(data) ? <InspectionAction task={data} /> : null}
+              {canFollow(data) ? <WorkflowAction task={data} primary={!canInspect(data)} /> : null}
+            </div>
+          ) : null}
+        </section>
 
         {data.deliveryAddressSnapshot ? (
           <AddressCard address={data.deliveryAddressSnapshot} />
@@ -100,45 +106,50 @@ function TaskDetail({ taskId }: { taskId: string }) {
   )
 }
 
-/**
- * The link into the pre-delivery inspection.
- *
- * Shown only for an outbound task the employee still has to act on. Whether the
- * inspection is already recorded, and whether the unit is in company custody, are
- * both invisible from here — the inspection page itself resolves them, which keeps
- * this page from pretending to know the answer.
- */
-function InspectionAction({ task }: { task: DeliveryTaskDetail }) {
-  if (task.taskType !== 'DELIVERY_TO_CLIENT' || task.status !== 'ASSIGNED') return null
+const ACTION_BASE =
+  'group inline-flex h-10 items-center justify-center gap-1 rounded-xl px-5 text-sm font-semibold transition-colors'
+const ACTION_PRIMARY = `${ACTION_BASE} bg-primary text-white shadow-sm shadow-primary/30 hover:bg-primary/90`
+const ACTION_SECONDARY = `${ACTION_BASE} border border-border bg-white text-secondary hover:border-primary/50`
+const NUDGE = 'transition-transform duration-200 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5'
 
+/**
+ * The pre-delivery inspection is offered only for an outbound task the employee still
+ * has to act on. Whether it is already recorded, and whether the unit is in company
+ * custody, are both invisible from here — the inspection page resolves them.
+ */
+function canInspect(task: DeliveryTaskDetail) {
+  return task.taskType === 'DELIVERY_TO_CLIENT' && task.status === 'ASSIGNED'
+}
+
+/**
+ * The way into the screen that acts on this task. Outbound tasks are driven per ORDER,
+ * so the link goes to the order's delivery screen; a return has its own screen. Both
+ * stay available once the work is finished so the result can still be read there.
+ */
+function canFollow(task: DeliveryTaskDetail) {
+  return task.status !== 'CANCELLED' && task.status !== 'PENDING'
+}
+
+function InspectionAction({ task }: { task: DeliveryTaskDetail }) {
   return (
-    <Link
-      to={paths.itemInspection(task.orderId, task.orderItemId)}
-      className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
-    >
+    <Link to={paths.itemInspection(task.orderId, task.orderItemId)} className={ACTION_PRIMARY}>
       فحص القطعة قبل الإرسال
+      <ChevronIcon className={NUDGE} />
     </Link>
   )
 }
 
-/**
- * The way into the screen that acts on this task.
- *
- * Outbound tasks are driven per ORDER (dispatch and handover take an order id), so the
- * link goes to the order's delivery screen; a return task has its own screen. Both
- * stay visible once the work is finished so the result can still be read there.
- */
-function WorkflowAction({ task }: { task: DeliveryTaskDetail }) {
-  if (task.status === 'CANCELLED' || task.status === 'PENDING') return null
-
+/** Primary unless the inspection button is already the main call to action. */
+function WorkflowAction({ task, primary }: { task: DeliveryTaskDetail; primary: boolean }) {
   const isReturn = task.taskType === 'RETURN_PICKUP'
 
   return (
     <Link
       to={isReturn ? paths.returnFlow(task.id) : paths.orderDelivery(task.orderId)}
-      className="flex min-h-11 items-center justify-center rounded-lg border border-primary px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
+      className={primary ? ACTION_PRIMARY : ACTION_SECONDARY}
     >
       {isReturn ? 'متابعة الإرجاع' : 'متابعة تسليم الطلب'}
+      <ChevronIcon className={NUDGE} />
     </Link>
   )
 }

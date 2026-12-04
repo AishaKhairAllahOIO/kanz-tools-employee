@@ -43,7 +43,7 @@ export function ReturnPickupPanel({ taskId, orderId, unitId }: ReturnPickupPanel
           error={pickup.error}
           submitLabel="حفظ الفحص واستلام القطعة"
           confirmLabel="تأكيد الاستلام"
-          confirmNotice="سيُحفظ فحص الإرجاع ويُسجَّل استلام القطعة، ولا يمكن تعديل ذلك لاحقًا."
+          confirmNotice="سيُحفظ فحص الإرجاع ويُسجَّل استلام القطعة، ولا يمكن تعديل ذلك لاحقًا. إذا كان القرار «سليمة» فسيُسجَّل إرجاع مبلغ التأمين للعميل (نقدًا إن كان الدفع نقديًا)، فسلّمه إياه قبل التأكيد."
           onSubmit={async (inspection: ReturnInspectionRequest) => {
             await pickup.mutateAsync({ unitId, companyLocationId, outcome: 'PICKED_UP', inspection })
           }}

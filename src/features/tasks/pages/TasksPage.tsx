@@ -9,8 +9,8 @@ import { ErrorState } from '@/shared/components/ErrorState'
 
 import { OrderTaskCard } from '../components/OrderTaskCard'
 import { ReturnTaskCard } from '../components/ReturnTaskCard'
-import { TaskStatusFilter } from '../components/TaskStatusFilter'
-import { TaskTypeTabs } from '../components/TaskTypeTabs'
+import { ProgressTape } from '../components/ProgressTape'
+import { TaskFilterBar } from '../components/TaskFilterBar'
 import { useTasks } from '../hooks/useTasks'
 import { partitionTasks } from '../lib/groupTasks'
 import { matchesStatusFilter, readStatusFilter } from '../lib/statusFilter'
@@ -36,6 +36,9 @@ import type { TaskStatus, TaskType } from '../types'
  * An unrecognised value falls back to "all" instead of reaching the API, where
  * `@IsIn` would reject it with a 400.
  */
+
+/** One column on a phone, two from `md` up. Cards stretch to the row's tallest. */
+const CARD_GRID = 'grid grid-cols-1 gap-4 md:grid-cols-2'
 
 function readTypeFilter(raw: string | null): TaskType | 'ALL' {
   return TASK_TYPES.includes(raw as TaskType) ? (raw as TaskType) : 'ALL'
@@ -79,26 +82,46 @@ export function TasksPage() {
   const doneCount = doneOutbound.length + doneReturns.length
   const hasOpen = openOutbound.length + openReturns.length > 0
 
+  // The progress card counts jobs (cards), ignoring the status chip but following the
+  // type filter, so "تسليم للعميل" shows how far the deliveries alone have come.
+  const liveJobs = [...allOutbound, ...allReturns].filter((job) => job.status !== 'CANCELLED')
+  const doneJobs = liveJobs.filter((job) => job.status === 'COMPLETED').length
+
+  // Counts come from what is loaded, before the status chip is applied. The type
+  // filter is a server query, so with ALL selected every tab has a number; with one
+  // type selected only that tab does (the others were never fetched).
+  const typeCounts =
+    typeFilter === 'ALL'
+      ? {
+          ALL: allOutbound.length + allReturns.length,
+          DELIVERY_TO_CLIENT: allOutbound.length,
+          RETURN_PICKUP: allReturns.length,
+        }
+      : { [typeFilter]: typeFilter === 'DELIVERY_TO_CLIENT' ? allOutbound.length : allReturns.length }
+
   return (
     <div className="min-h-dvh bg-surface">
       <AppBar title="مهامي" actions={<HeaderActions />} />
 
-      <main className="mx-auto w-full max-w-3xl px-4 py-4">
-        <TaskTypeTabs
-          value={typeFilter}
-          onChange={(next) => updateFilters(next, statusFilter)}
+      <main className="mx-auto w-full max-w-4xl px-4 pt-3 pb-8">
+        {!tasks.isPending && !tasks.isError ? (
+          <div className="mb-3">
+            <ProgressTape done={doneJobs} total={liveJobs.length} />
+          </div>
+        ) : null}
+
+        <TaskFilterBar
+          type={typeFilter}
+          status={statusFilter}
+          onTypeChange={(next) => updateFilters(next, statusFilter)}
+          onStatusChange={(next) => updateFilters(typeFilter, next)}
+          counts={typeCounts}
+          hasMore={tasks.hasNextPage}
           disabled={tasks.isPending}
         />
 
-        <div className="mt-3">
-          <TaskStatusFilter
-            value={statusFilter}
-            onChange={(next) => updateFilters(typeFilter, next)}
-            disabled={tasks.isPending}
-          />
-        </div>
-
-        <div className="mt-4">
+        {/* Keyed by the filters so the cards play their entrance again on every change. */}
+        <div className="mt-4" key={`${typeFilter}-${statusFilter}`}>
           {tasks.isPending ? <TaskListSkeleton /> : null}
 
           {tasks.isError ? (
@@ -137,9 +160,14 @@ export function TasksPage() {
           {openOutbound.length > 0 ? (
             <section>
               <h2 className="mb-2 text-sm font-semibold text-muted">طلبات للتسليم</h2>
-              <ul className="flex flex-col gap-3">
-                {openOutbound.map((group) => (
-                  <OrderTaskCard key={group.orderId} group={group} number={orderNumber.get(group.orderId) ?? 0} />
+              <ul className={CARD_GRID}>
+                {openOutbound.map((group, index) => (
+                  <OrderTaskCard
+                    key={group.orderId}
+                    group={group}
+                    number={orderNumber.get(group.orderId) ?? 0}
+                    index={index}
+                  />
                 ))}
               </ul>
             </section>
@@ -148,9 +176,9 @@ export function TasksPage() {
           {openReturns.length > 0 ? (
             <section className={openOutbound.length > 0 ? 'mt-6' : undefined}>
               <h2 className="mb-2 text-sm font-semibold text-muted">مهام الإرجاع</h2>
-              <ul className="flex flex-col gap-3">
-                {openReturns.map((task) => (
-                  <ReturnTaskCard key={task.id} task={task} number={returnNumber.get(task.id) ?? 0} />
+              <ul className={CARD_GRID}>
+                {openReturns.map((task, index) => (
+                  <ReturnTaskCard key={task.id} task={task} number={returnNumber.get(task.id) ?? 0} index={index} />
                 ))}
               </ul>
             </section>
@@ -172,18 +200,28 @@ export function TasksPage() {
                   ▾
                 </span>
               </summary>
-              <div className="flex flex-col gap-3 border-t border-border p-3">
+              <div className="flex flex-col gap-4 border-t border-border p-3">
                 {doneOutbound.length > 0 ? (
-                  <ul className="flex flex-col gap-3">
-                    {doneOutbound.map((group) => (
-                      <OrderTaskCard key={group.orderId} group={group} number={orderNumber.get(group.orderId) ?? 0} />
+                  <ul className={CARD_GRID}>
+                    {doneOutbound.map((group, index) => (
+                      <OrderTaskCard
+                        key={group.orderId}
+                        group={group}
+                        number={orderNumber.get(group.orderId) ?? 0}
+                        index={index}
+                      />
                     ))}
                   </ul>
                 ) : null}
                 {doneReturns.length > 0 ? (
-                  <ul className="flex flex-col gap-3">
-                    {doneReturns.map((task) => (
-                      <ReturnTaskCard key={task.id} task={task} number={returnNumber.get(task.id) ?? 0} />
+                  <ul className={CARD_GRID}>
+                    {doneReturns.map((task, index) => (
+                      <ReturnTaskCard
+                        key={task.id}
+                        task={task}
+                        number={returnNumber.get(task.id) ?? 0}
+                        index={index}
+                      />
                     ))}
                   </ul>
                 ) : null}
@@ -221,9 +259,9 @@ function TaskListSkeleton() {
         جارٍ تحميل المهام…
       </p>
 
-      <ul aria-hidden="true" className="flex flex-col gap-3">
+      <ul aria-hidden="true" className={CARD_GRID}>
         {[0, 1, 2].map((index) => (
-          <li key={index} className="h-32 animate-pulse rounded-xl border border-border bg-white" />
+          <li key={index} className="h-40 animate-pulse rounded-2xl border border-border bg-white" />
         ))}
       </ul>
     </>

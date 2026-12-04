@@ -70,6 +70,9 @@ export function useReturnPickup(taskId: string, orderId: string) {
     onSuccess: (_result, payload) => {
       if (payload.outcome === 'MISSING') {
         queryClient.setQueryData(queryKeys.workflow.reportedMissing(taskId), true)
+      } else {
+        // Collecting the unit is what triggers the insurance settlement (AutoSettlement).
+        queryClient.setQueryData(queryKeys.workflow.pendingSettlement(taskId), true)
       }
       // A PICKED_UP call creates the RETURN inspection on the server.
       void queryClient.invalidateQueries({ queryKey: queryKeys.inspections.byOrder(orderId) })
@@ -126,4 +129,26 @@ export function useSettleInsurance() {
       queryClient.setQueryData(queryKeys.workflow.settlement(settlement.orderItemId), settlement)
     },
   })
+}
+
+/**
+ * Whether this session collected the unit and has not yet settled its insurance.
+ *
+ * Kept in memory only, on purpose: settlement moves money, so it runs right after the
+ * employee confirms the pickup (the confirmation says so) and never merely because a
+ * screen was opened.
+ */
+export function usePendingSettlement(taskId: string): { pending: boolean; clear: () => void } {
+  const queryClient = useQueryClient()
+  const { data } = useQuery<boolean>({
+    queryKey: queryKeys.workflow.pendingSettlement(taskId),
+    queryFn: () => false,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  })
+
+  return {
+    pending: data === true,
+    clear: () => queryClient.setQueryData(queryKeys.workflow.pendingSettlement(taskId), false),
+  }
 }

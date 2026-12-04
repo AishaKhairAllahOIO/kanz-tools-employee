@@ -53,3 +53,36 @@ const DEV_SEED_COMPANY_LOCATION_ID = 'd3100000-0000-4000-8000-000000000321'
 export const COMPANY_LOCATION_ID: string | undefined =
   import.meta.env.VITE_COMPANY_LOCATION_ID?.trim() ||
   (import.meta.env.DEV || USE_MOCK ? DEV_SEED_COMPANY_LOCATION_ID : undefined)
+
+/**
+ * Firebase web-app configuration for push notifications.
+ *
+ * `null` unless every value is present, so push is simply unavailable (the bell still
+ * works by polling) instead of half-configured. These are public client identifiers,
+ * not secrets; the service-account key lives only in the backend.
+ */
+const firebaseEnv = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY?.trim(),
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim(),
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim(),
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim(),
+  appId: import.meta.env.VITE_FIREBASE_APP_ID?.trim(),
+}
+
+export const FIREBASE_VAPID_KEY: string = import.meta.env.VITE_FIREBASE_VAPID_KEY?.trim() ?? ''
+
+export const FIREBASE_CONFIG =
+  firebaseEnv.apiKey &&
+  firebaseEnv.authDomain &&
+  firebaseEnv.projectId &&
+  firebaseEnv.messagingSenderId &&
+  firebaseEnv.appId &&
+  FIREBASE_VAPID_KEY
+    ? {
+        apiKey: firebaseEnv.apiKey,
+        authDomain: firebaseEnv.authDomain,
+        projectId: firebaseEnv.projectId,
+        messagingSenderId: firebaseEnv.messagingSenderId,
+        appId: firebaseEnv.appId,
+      }
+    : null

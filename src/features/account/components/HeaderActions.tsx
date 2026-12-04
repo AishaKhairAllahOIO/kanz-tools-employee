@@ -1,5 +1,6 @@
+import { NotificationsButton } from '@/features/notifications'
+
 import { AccountMenu } from './AccountMenu'
-import { NotificationsButton } from './NotificationsButton'
 
 /**
  * What sits at the far end of the app bar: the bell, then the account.

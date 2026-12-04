@@ -15,6 +15,12 @@ export const queryKeys = {
     me: () => [...queryKeys.account.all, 'me'] as const,
   },
 
+  /** `GET /notifications` (list + unread count). */
+  notifications: {
+    all: ['notifications'] as const,
+    list: () => [...queryKeys.notifications.all, 'list'] as const,
+  },
+
   /** `GET /delivery/tasks` and `/delivery/tasks/{taskId}`. */
   tasks: {
     all: ['tasks'] as const,
@@ -44,5 +50,8 @@ export const queryKeys = {
       [...queryKeys.workflow.all, 'settlement', orderItemId] as const,
     reportedMissing: (taskId: string) =>
       [...queryKeys.workflow.all, 'missing', taskId] as const,
+    /** Set when this session just collected the unit, so its insurance still has to be settled. */
+    pendingSettlement: (taskId: string) =>
+      [...queryKeys.workflow.all, 'pending-settlement', taskId] as const,
   },
 } as const

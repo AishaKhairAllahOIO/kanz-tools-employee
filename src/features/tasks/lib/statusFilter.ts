@@ -16,7 +16,7 @@ export const STATUS_FILTERS = ['ALL', 'OPEN', 'COMPLETED', 'CANCELLED'] as const
 export type StatusFilter = (typeof STATUS_FILTERS)[number]
 
 export const STATUS_FILTER_LABELS: Record<StatusFilter, string> = {
-  ALL: 'الكل',
+  ALL: 'كل الحالات',
   OPEN: 'جارية',
   COMPLETED: 'مكتملة',
   CANCELLED: 'ملغاة',
