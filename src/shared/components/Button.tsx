@@ -20,7 +20,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const VARIANTS = {
   primary: 'bg-primary text-white hover:bg-primary/90 disabled:bg-primary/40',
   secondary:
-    'border border-border bg-white text-secondary hover:border-primary/50 disabled:text-muted',
+    'border border-border bg-card text-secondary hover:border-primary/50 disabled:text-muted',
   ghost: 'text-primary hover:bg-primary-soft disabled:text-muted',
   danger: 'border border-error/30 bg-error/5 text-error hover:bg-error/10 disabled:text-error/40',
 } as const

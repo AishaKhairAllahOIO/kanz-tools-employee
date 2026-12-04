@@ -1,4 +1,4 @@
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 
 import { HeaderActions } from '@/features/account'
 import { getErrorMessage, normalizeApiError } from '@/shared/api/errors'
@@ -21,9 +21,10 @@ import type { ConditionInspection, CreateInspectionRequest } from '../types'
  * empty form would have been a trap. So the same route renders a form or a
  * read-only summary depending on what is already there.
  *
- * After a successful save the order's inspection list is invalidated, the refetch
- * finds the new report, and this page becomes the summary on its own. No navigation
- * guesswork, and the employee sees exactly what was recorded.
+ * After a successful save the employee goes straight back to the order's delivery
+ * screen, where the next item is waiting to be inspected. `replace` so Back does not
+ * return to a form that has already been submitted. The order's inspection list is
+ * invalidated by the save, so that screen shows the item as done.
  */
 export function InspectionFormPage() {
   const { orderId, itemId } = useParams<{ orderId: string; itemId: string }>()
@@ -36,6 +37,7 @@ export function InspectionFormPage() {
 function InspectionFormView({ orderId, itemId }: { orderId: string; itemId: string }) {
   const inspections = useOrderInspections(orderId)
   const createInspection = useCreateInspection()
+  const navigate = useNavigate()
 
   const existing = inspections.data?.find(
     (row) => row.orderItemId === itemId && row.stage === 'PRE_DELIVERY',
@@ -43,11 +45,12 @@ function InspectionFormView({ orderId, itemId }: { orderId: string; itemId: stri
 
   const handleSubmit = async (payload: CreateInspectionRequest) => {
     await createInspection.mutateAsync({ orderId, orderItemId: itemId, payload })
+    navigate(paths.orderDelivery(orderId), { replace: true })
   }
 
   return (
     <div className="min-h-dvh bg-surface">
-      <AppBar title="فحص قبل الإرسال" backTo={paths.tasks} actions={<HeaderActions />} />
+      <AppBar title="فحص قبل الإرسال" backTo={paths.orderDelivery(orderId)} actions={<HeaderActions />} />
 
       <main className="mx-auto w-full max-w-3xl px-4 py-4 pb-10">
 
@@ -97,7 +100,7 @@ function RecordedInspection({
         className={
           justSaved
             ? 'rounded-lg border border-success/30 bg-success/5 p-3 text-sm text-success'
-            : 'rounded-lg border border-border bg-white p-3 text-sm text-muted'
+            : 'rounded-lg border border-border bg-card p-3 text-sm text-muted'
         }
       >
         {justSaved

@@ -17,9 +17,9 @@ interface StepCardProps {
 }
 
 const CARD: Record<StepState, string> = {
-  upcoming: 'border-border bg-white opacity-60',
-  current: 'border-primary/50 bg-white',
-  done: 'border-success/30 bg-white',
+  upcoming: 'border-border bg-card opacity-60',
+  current: 'border-primary/50 bg-card',
+  done: 'border-success/30 bg-card',
 }
 
 const BADGE: Record<StepState, string> = {

@@ -75,7 +75,7 @@ export function AccountMenu() {
       {isOpen ? (
         <div
           role="menu"
-          className="absolute end-0 top-full z-20 mt-2 w-60 overflow-hidden rounded-xl border border-border bg-white shadow-lg"
+          className="absolute end-0 top-full z-20 mt-2 w-60 overflow-hidden rounded-xl border border-border bg-card shadow-lg"
         >
           <div className="flex items-center gap-3 border-b border-border p-3">
             <Avatar className="size-11" />

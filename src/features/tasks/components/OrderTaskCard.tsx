@@ -52,7 +52,7 @@ export function OrderTaskCard({ group, number, index = 0 }: OrderTaskCardProps) 
 
   return (
     <li
-      className="relative flex h-full animate-card-in flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-white p-4 shadow-sm transition-[translate,box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5"
+      className="relative flex h-full animate-card-in flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm transition-[translate,box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5"
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
     >
       <div className="flex items-start justify-between gap-3">
@@ -106,7 +106,7 @@ export function OrderTaskCard({ group, number, index = 0 }: OrderTaskCardProps) 
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             isActionable
               ? 'bg-primary text-white shadow-sm shadow-primary/30 hover:bg-primary/90'
-              : 'border border-border bg-white text-secondary hover:border-primary/50',
+              : 'border border-border bg-card text-secondary hover:border-primary/50',
           ].join(' ')}
         >
           {isActionable ? 'متابعة التسليم' : 'عرض الطلب'}

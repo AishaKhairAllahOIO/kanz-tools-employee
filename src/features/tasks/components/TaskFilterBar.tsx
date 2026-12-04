@@ -32,7 +32,7 @@ export function TaskFilterBar({
   disabled,
 }: TaskFilterBarProps) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
       <TaskTypeTabs
         value={type}
         onChange={onTypeChange}

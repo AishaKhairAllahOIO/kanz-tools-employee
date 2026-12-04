@@ -57,7 +57,7 @@ export function FormField({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
           className={[
-            'min-h-11 w-full rounded-lg border bg-white px-3 text-base text-secondary',
+            'min-h-11 w-full rounded-lg border bg-card px-3 text-base text-secondary',
             canReveal ? 'pe-11' : '',
             'placeholder:text-muted/70',
             'transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',

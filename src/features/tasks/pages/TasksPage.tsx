@@ -152,7 +152,7 @@ export function TasksPage() {
           ) : null}
 
           {!tasks.isPending && !tasks.isError && !isEmpty && !hasOpen && statusFilter === 'ALL' ? (
-            <p className="rounded-xl border border-border bg-white p-4 text-center text-sm text-muted">
+            <p className="rounded-xl border border-border bg-card p-4 text-center text-sm text-muted">
               لا توجد مهام جارية. أنهيتَ كل ما أُسند إليك.
             </p>
           ) : null}
@@ -190,7 +190,7 @@ export function TasksPage() {
               // "completed"/"cancelled" filter should show its results, not hide them.
               key={statusFilter}
               open={statusFilter !== 'ALL'}
-              className={`group rounded-xl border border-border bg-white ${hasOpen ? 'mt-6' : ''}`}
+              className={`group rounded-xl border border-border bg-card ${hasOpen ? 'mt-6' : ''}`}
             >
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-secondary">
                 <span>
@@ -236,7 +236,7 @@ export function TasksPage() {
                 void tasks.fetchNextPage()
               }}
               disabled={tasks.isFetchingNextPage}
-              className="mt-5 min-h-11 w-full rounded-lg border border-border bg-white px-4 text-sm font-semibold text-secondary transition-colors hover:border-primary/50 disabled:cursor-not-allowed disabled:text-muted"
+              className="mt-5 min-h-11 w-full rounded-lg border border-border bg-card px-4 text-sm font-semibold text-secondary transition-colors hover:border-primary/50 disabled:cursor-not-allowed disabled:text-muted"
             >
               {tasks.isFetchingNextPage ? 'جارٍ التحميل…' : 'تحميل المزيد'}
             </button>
@@ -261,7 +261,7 @@ function TaskListSkeleton() {
 
       <ul aria-hidden="true" className={CARD_GRID}>
         {[0, 1, 2].map((index) => (
-          <li key={index} className="h-40 animate-pulse rounded-2xl border border-border bg-white" />
+          <li key={index} className="h-40 animate-pulse rounded-2xl border border-border bg-card" />
         ))}
       </ul>
     </>

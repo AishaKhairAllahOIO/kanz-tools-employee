@@ -28,7 +28,7 @@ export function InspectionSummary({ inspection, children }: InspectionSummaryPro
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="rounded-xl border border-border bg-white p-4">
+      <section className="rounded-xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold text-secondary">
             {INSPECTION_STAGE_LABELS[inspection.stage]}
@@ -45,7 +45,7 @@ export function InspectionSummary({ inspection, children }: InspectionSummaryPro
       </section>
 
       {hasFindings ? (
-        <section className="rounded-xl border border-border bg-white p-4">
+        <section className="rounded-xl border border-border bg-card p-4">
           {inspection.damageFindings.length > 0 ? (
             <div>
               <h3 className="text-sm font-semibold text-secondary">الأعطال</h3>
@@ -81,7 +81,7 @@ export function InspectionSummary({ inspection, children }: InspectionSummaryPro
       ) : null}
 
       {inspection.conditionDescription || inspection.notes ? (
-        <section className="flex flex-col gap-4 rounded-xl border border-border bg-white p-4">
+        <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4">
           {inspection.conditionDescription ? (
             <div>
               <h3 className="text-sm font-semibold text-secondary">وصف الحالة</h3>
@@ -101,7 +101,7 @@ export function InspectionSummary({ inspection, children }: InspectionSummaryPro
       ) : null}
 
       {inspection.insuranceDecision ? (
-        <section className="rounded-xl border border-border bg-white p-4">
+        <section className="rounded-xl border border-border bg-card p-4">
           <h3 className="text-sm font-semibold text-secondary">قرار التأمين</h3>
           <p className="mt-1 text-sm text-secondary">
             {INSURANCE_DECISION_LABELS[inspection.insuranceDecision]}
@@ -116,7 +116,7 @@ export function InspectionSummary({ inspection, children }: InspectionSummaryPro
         absent one.
       */}
       {inspection.evidence.length > 0 ? (
-        <section className="rounded-xl border border-border bg-white p-4">
+        <section className="rounded-xl border border-border bg-card p-4">
           <h3 className="text-sm font-semibold text-secondary">
             المرفقات ({inspection.evidence.length})
           </h3>

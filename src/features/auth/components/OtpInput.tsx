@@ -127,7 +127,7 @@ export function OtpInput({
           onBlur={onBlur}
           onFocus={(event) => event.target.select()}
           className={[
-            'size-11 rounded-lg border bg-white text-center text-lg font-semibold text-secondary sm:size-12',
+            'size-11 rounded-lg border bg-card text-center text-lg font-semibold text-secondary sm:size-12',
             'transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             'disabled:cursor-not-allowed disabled:bg-surface/60',
             invalid ? 'border-error' : 'border-border focus:border-primary',

@@ -12,6 +12,22 @@
       type="font/woff2"
       crossorigin
     />
+    <script>
+      // Apply the saved (or system) theme before first paint, so a dark-mode user never
+      // sees a white flash. Mirrors `shared/lib/theme.ts`; keep the two in step.
+      ;(function () {
+        try {
+          var theme = localStorage.getItem('kanz.theme')
+          if (theme !== 'light' && theme !== 'dark') {
+            theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          }
+          document.documentElement.dataset.theme = theme
+          if (theme === 'dark') {
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#2a2950')
+          }
+        } catch (error) {}
+      })()
+    </script>
     <title>كنز تولز — تطبيق الموظف</title>
   </head>
   <body>

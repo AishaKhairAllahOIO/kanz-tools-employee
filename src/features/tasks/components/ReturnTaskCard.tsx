@@ -36,7 +36,7 @@ export function ReturnTaskCard({ task, number, index = 0 }: ReturnTaskCardProps)
     <li className="h-full animate-card-in" style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}>
       <Link
         to={paths.returnFlow(task.id)}
-        className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-white p-4 shadow-sm transition-[translate,box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm transition-[translate,box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -65,7 +65,7 @@ export function ReturnTaskCard({ task, number, index = 0 }: ReturnTaskCardProps)
               'flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl px-4 text-sm font-semibold',
               isActionable
                 ? 'bg-primary text-white shadow-sm shadow-primary/30'
-                : 'border border-border bg-white text-secondary',
+                : 'border border-border bg-card text-secondary',
             ].join(' ')}
           >
             {isActionable ? 'فتح المهمة' : 'عرض المهمة'}

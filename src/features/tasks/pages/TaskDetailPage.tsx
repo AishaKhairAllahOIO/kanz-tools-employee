@@ -71,7 +71,7 @@ function TaskDetail({ taskId }: { taskId: string }) {
         />
 
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-4">
-        <section className="animate-card-in rounded-2xl border border-border bg-white p-4 shadow-sm">
+        <section className="animate-card-in rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <h2 className="font-semibold text-secondary">{TASK_TYPE_LABELS[data.taskType]}</h2>
             <TaskStatusBadge status={data.status} />
@@ -97,7 +97,7 @@ function TaskDetail({ taskId }: { taskId: string }) {
         {data.deliveryAddressSnapshot ? (
           <AddressCard address={data.deliveryAddressSnapshot} />
         ) : (
-          <p className="rounded-xl border border-border bg-white p-4 text-sm text-muted">
+          <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted">
             لا يوجد عنوان تسليم مسجّل على هذا الطلب.
           </p>
         )}
@@ -109,7 +109,7 @@ function TaskDetail({ taskId }: { taskId: string }) {
 const ACTION_BASE =
   'group inline-flex h-10 items-center justify-center gap-1 rounded-xl px-5 text-sm font-semibold transition-colors'
 const ACTION_PRIMARY = `${ACTION_BASE} bg-primary text-white shadow-sm shadow-primary/30 hover:bg-primary/90`
-const ACTION_SECONDARY = `${ACTION_BASE} border border-border bg-white text-secondary hover:border-primary/50`
+const ACTION_SECONDARY = `${ACTION_BASE} border border-border bg-card text-secondary hover:border-primary/50`
 const NUDGE = 'transition-transform duration-200 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5'
 
 /**

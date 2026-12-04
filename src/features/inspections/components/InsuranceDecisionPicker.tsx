@@ -45,7 +45,7 @@ export function InsuranceDecisionPicker({
             />
             <span
               className={[
-                'flex min-h-11 cursor-pointer flex-col gap-0.5 rounded-lg border bg-white p-3',
+                'flex min-h-11 cursor-pointer flex-col gap-0.5 rounded-lg border bg-card p-3',
                 'transition-colors peer-checked:border-primary peer-checked:bg-primary-soft',
                 'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
                 'peer-disabled:cursor-not-allowed peer-disabled:opacity-60',

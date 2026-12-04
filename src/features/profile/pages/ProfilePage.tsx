@@ -69,7 +69,7 @@ export function ProfilePage() {
       {header}
 
       <main className="mx-auto flex w-full max-w-xl flex-col gap-3 px-4 py-5 pb-10">
-        <section className="flex flex-col items-center gap-2 rounded-xl border border-border bg-white p-5 text-center">
+        <section className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-5 text-center">
           <Avatar className="size-20 ring-4 ring-primary-soft" />
           <h1 className="text-lg font-bold text-secondary">{profile.fullName}</h1>
           <p dir="ltr" className="text-sm text-muted">
@@ -77,13 +77,13 @@ export function ProfilePage() {
           </p>
         </section>
 
-        <section className="rounded-xl border border-border bg-white p-4">
+        <section className="rounded-xl border border-border bg-card p-4">
           <h2 className="mb-3 font-semibold text-secondary">تعديل الاسم</h2>
           {/* Keyed on the saved name so the field resets if the server's value changes. */}
           <NameForm key={profile.fullName} currentName={profile.fullName} />
         </section>
 
-        <section className="rounded-xl border border-border bg-white p-4">
+        <section className="rounded-xl border border-border bg-card p-4">
           <h2 className="mb-3 font-semibold text-secondary">بيانات الحساب</h2>
           <dl className="flex flex-col divide-y divide-border text-sm">
             <Row label="رقم الهاتف">

@@ -37,7 +37,7 @@ export function ProgressTape({ done, total }: ProgressTapeProps) {
   const finished = done === total
 
   return (
-    <section className="animate-card-in rounded-2xl border border-border bg-white p-4 shadow-sm">
+    <section className="animate-card-in rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-end justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-secondary">نسبة الإنجاز</h2>

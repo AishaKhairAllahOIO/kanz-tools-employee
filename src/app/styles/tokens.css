@@ -31,6 +31,8 @@
   --color-surface-warm: #fff9ee;
   /** Near-white. Cards sitting on `surface`. */
   --color-white-soft: #f7f7ff;
+  /** Card, field and panel background. White in light mode, raised navy in dark. */
+  --color-card: #ffffff;
 
   /* Lines and secondary text ----------------------------------------------- */
 
@@ -106,4 +108,41 @@
       transform: none;
     }
   }
+}
+
+/*
+ * Dark theme.
+ *
+ * Only the tokens that carry a surface or a text colour change; the brand orange stays,
+ * so the app is recognisably the same in both. Utilities read these variables at use
+ * time, so overriding them here re-colours every component without touching it.
+ * `text-white` is deliberately NOT a token: it means "on a coloured fill" (buttons, the
+ * app bar) and must stay white in both themes — surfaces use `bg-card` instead.
+ *
+ * Selected by `data-theme` on <html>, set before first paint (index.html) and by
+ * `shared/lib/theme.ts`. There is no Figma dark design: these values are derived from
+ * the brand navy and are the thing to hand to a designer for sign-off.
+ */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary-soft: #3b2a12;
+  --color-header: #2a2950;
+  --color-secondary: #e7e9f2;
+  --color-accent: #2fc4c4;
+
+  --color-surface: #101120;
+  --color-surface-warm: #1d1912;
+  --color-white-soft: #1d1e33;
+  --color-card: #1a1b2e;
+
+  --color-muted: #9aa5bd;
+  --color-border: #2c2e4a;
+
+  --color-error: #f87171;
+  --color-success: #4ade80;
 }

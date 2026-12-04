@@ -63,7 +63,7 @@ export function NameForm({ currentName }: { currentName: string }) {
           autoComplete="name"
           disabled={update.isPending}
           aria-invalid={error ? true : undefined}
-          className="min-h-11 rounded-lg border border-border bg-white px-3 text-secondary"
+          className="min-h-11 rounded-lg border border-border bg-card px-3 text-secondary"
         />
       </label>
 

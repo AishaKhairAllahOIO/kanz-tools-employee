@@ -16,7 +16,7 @@
   }
 
   body {
-    @apply min-h-dvh bg-white font-sans text-secondary antialiased;
+    @apply min-h-dvh bg-card font-sans text-secondary antialiased;
   }
 
   /* Never remove a focus indicator without providing a replacement. */

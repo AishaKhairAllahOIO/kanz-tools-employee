@@ -277,7 +277,7 @@ function TextAreaField({ label, hint, error, ref, ...props }: TextAreaFieldProps
           maxLength={INSPECTION_LIMITS.maxTextLength}
           aria-invalid={error ? true : undefined}
           className={[
-            'mt-1.5 block w-full resize-y rounded-lg border bg-white px-3 py-2.5 text-base text-secondary',
+            'mt-1.5 block w-full resize-y rounded-lg border bg-card px-3 py-2.5 text-base text-secondary',
             'placeholder:text-muted/70',
             'transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             error ? 'border-error' : 'border-border focus:border-primary',

@@ -58,7 +58,7 @@ export function ConditionGradePicker({
 
             <span
               className={[
-                'flex min-h-11 w-full flex-col justify-center gap-0.5 rounded-lg border bg-white px-3 py-2.5',
+                'flex min-h-11 w-full flex-col justify-center gap-0.5 rounded-lg border bg-card px-3 py-2.5',
                 'transition-colors',
                 'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
                 'peer-checked:border-primary peer-checked:bg-primary-soft',

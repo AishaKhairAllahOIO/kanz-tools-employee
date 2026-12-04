@@ -77,7 +77,7 @@ export function TaskTypeTabs({
               <span
                 className={[
                   'min-w-5 rounded-full px-1.5 text-center text-xs font-bold leading-5 transition-colors duration-300',
-                  isSelected ? 'bg-white/25 text-white' : 'bg-white text-secondary',
+                  isSelected ? 'bg-white/25 text-white' : 'bg-card text-secondary',
                 ].join(' ')}
               >
                 {count}

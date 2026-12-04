@@ -82,7 +82,7 @@ export function NotificationsButton() {
         <div
           role="dialog"
           aria-label="الإشعارات"
-          className="fixed inset-x-3 top-[4.5rem] z-20 flex max-h-[min(32rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xl shadow-header/15 sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-3 sm:w-[22rem]"
+          className="fixed inset-x-3 top-[4.5rem] z-20 flex max-h-[min(32rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-header/15 sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-3 sm:w-[22rem]"
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <h2 className="text-base font-bold text-secondary">الإشعارات</h2>

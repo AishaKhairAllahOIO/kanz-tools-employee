@@ -19,7 +19,7 @@ export function AddressCard({ address }: { address: DeliveryAddressSnapshot }) {
   const hasCoordinates = Boolean(address.latitude && address.longitude)
 
   return (
-    <section className="rounded-xl border border-border bg-white p-4">
+    <section className="rounded-xl border border-border bg-card p-4">
       <h2 className="font-semibold text-secondary">عنوان التسليم</h2>
 
       <dl className="mt-3 flex flex-col gap-2 text-sm">

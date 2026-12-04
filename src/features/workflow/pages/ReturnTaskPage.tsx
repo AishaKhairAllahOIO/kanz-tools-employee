@@ -88,7 +88,7 @@ function ReturnTaskView({ task }: { task: DeliveryTaskDetail }) {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 py-4 pb-10">
-      <section className="flex items-center justify-between gap-3 rounded-xl border border-border bg-white p-4">
+      <section className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
         <p className="font-semibold text-secondary">حالة المهمة</p>
         <TaskStatusBadge status={task.status} />
       </section>

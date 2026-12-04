@@ -45,7 +45,7 @@ export function NotificationItem({ notification, onSelect }: NotificationItemPro
         className={[
           'flex w-full items-start gap-3 border-s-[3px] px-4 py-3.5 text-start transition-colors',
           'hover:bg-surface focus-visible:bg-surface focus-visible:outline-none',
-          unread ? 'border-primary bg-primary-soft/40' : 'border-transparent bg-white',
+          unread ? 'border-primary bg-primary-soft/40' : 'border-transparent bg-card',
         ].join(' ')}
       >
         <TypeIcon type={notification.notificationType} />

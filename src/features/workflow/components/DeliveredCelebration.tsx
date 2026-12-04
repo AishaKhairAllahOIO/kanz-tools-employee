@@ -43,7 +43,7 @@ export function DeliveredCelebration({ delivered }: { delivered: boolean }) {
     >
       <div
         role="status"
-        className="w-full max-w-xs animate-card-in rounded-3xl bg-white p-6 text-center shadow-xl"
+        className="w-full max-w-xs animate-card-in rounded-3xl bg-card p-6 text-center shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Case + tape, unrolling from the case to the check mark. */}

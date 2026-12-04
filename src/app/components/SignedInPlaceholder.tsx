@@ -30,7 +30,7 @@ export function SignedInPlaceholder() {
 
       <h1 className="text-2xl font-bold text-secondary">تم تسجيل الدخول</h1>
 
-      <dl className="flex flex-col gap-3 rounded-xl border border-border bg-white p-4 text-sm">
+      <dl className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 text-sm">
         <div className="flex flex-wrap gap-x-2">
           <dt className="font-medium text-muted">الاسم:</dt>
           <dd className="text-secondary">
