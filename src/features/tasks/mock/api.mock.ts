@@ -99,6 +99,11 @@ function stripDetail(task: DeliveryTaskDetail): DeliveryTask {
     startedAt: task.startedAt,
     completedAt: task.completedAt,
     createdAt: task.createdAt,
+    amountDue: task.amountDue,
+    paymentMethod: task.paymentMethod,
+    paymentStatus: task.paymentStatus,
+    orderNumber: task.orderNumber,
+    unitTitle: task.unitTitle,
   }
 }
 

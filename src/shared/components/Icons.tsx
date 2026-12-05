@@ -54,7 +54,9 @@ export const ChevronIcon = (props: SVGProps<SVGSVGElement>) => (
 /** "Back" — points left in LTR and right in RTL, the way back reads in each. */
 export const BackIcon = (props: SVGProps<SVGSVGElement>) => (
   <Icon {...props} className={`size-5 shrink-0 rtl:-scale-x-100 ${props.className ?? ''}`}>
-    <path d="m15 18-6-6 6-6" />
+    {/* An arrow, not a chevron: with a shaft it reads as "back" and not as "next". */}
+    <path d="M19 12H5" />
+    <path d="m12 19-7-7 7-7" />
   </Icon>
 )
 

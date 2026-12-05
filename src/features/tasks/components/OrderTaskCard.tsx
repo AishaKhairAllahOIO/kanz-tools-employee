@@ -6,10 +6,9 @@ import { formatDateTime } from '@/shared/lib/formatDateTime'
 
 import type { OrderTaskGroup } from '../lib/groupTasks'
 
-import { TASK_STATUS_PROGRESS, isTaskActionable } from '../lib/taskLabels'
+import { isTaskActionable } from '../lib/taskLabels'
 import type { TaskStatus } from '../types'
 
-import { TapeStrip } from './TapeStrip'
 import { TaskStatusBadge } from './TaskStatusBadge'
 
 /**
@@ -42,17 +41,13 @@ export function OrderTaskCard({ group, number, index = 0 }: OrderTaskCardProps) 
   const statusSummary = Array.from(
     group.tasks.reduce((map, task) => map.set(task.status, (map.get(task.status) ?? 0) + 1), new Map<TaskStatus, number>()),
   )
-  // The order's tape is the average of its live items, so 1 of 2 delivered reads as half.
-  const liveTasks = group.tasks.filter((task) => task.status !== 'CANCELLED')
-  const progress =
-    liveTasks.length === 0
-      ? 0
-      : liveTasks.reduce((sum, task) => sum + TASK_STATUS_PROGRESS[task.status], 0) / liveTasks.length
   const singleTask = itemCount === 1 ? group.tasks[0] : undefined
+  // What is being delivered. Distinct, in order; empty when the server sent no titles.
+  const unitTitles = Array.from(new Set(group.tasks.flatMap((task) => (task.unitTitle ? [task.unitTitle] : []))))
 
   return (
     <li
-      className="relative flex h-full animate-card-in flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm transition-[translate,box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5"
+      className="relative flex h-full animate-card-in flex-col gap-3 overflow-hidden rounded-xl border border-border-strong bg-card p-4 shadow-sm transition-[translate,box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5"
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
     >
       <div className="flex items-start justify-between gap-3">
@@ -63,6 +58,31 @@ export function OrderTaskCard({ group, number, index = 0 }: OrderTaskCardProps) 
 
         <TaskStatusBadge status={group.status} />
       </div>
+
+      {unitTitles.length === 1 ? (
+        <p className="truncate text-sm font-medium text-secondary" title={unitTitles[0]}>
+          {unitTitles[0]}
+        </p>
+      ) : null}
+
+      {/* Several products: small chips, two at most, then how many more — never a run-on sentence. */}
+      {unitTitles.length > 1 ? (
+        <ul className="flex flex-wrap gap-1.5" title={unitTitles.join('، ')}>
+          {unitTitles.slice(0, 2).map((title) => (
+            <li
+              key={title}
+              className="max-w-full truncate rounded-full border border-border bg-surface-soft px-2.5 py-1 text-xs font-medium text-secondary"
+            >
+              {title}
+            </li>
+          ))}
+          {unitTitles.length > 2 ? (
+            <li className="rounded-md border border-border px-2 py-1 text-xs font-medium text-muted">
+              +{unitTitles.length - 2}
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
 
       {group.scheduledAt ? (
         <p className="flex items-center gap-1.5 text-sm">
@@ -83,7 +103,7 @@ export function OrderTaskCard({ group, number, index = 0 }: OrderTaskCardProps) 
         </div>
       ) : null}
 
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3">
         {singleTask ? (
           <Link
             to={paths.taskDetail(singleTask.id)}
@@ -113,8 +133,6 @@ export function OrderTaskCard({ group, number, index = 0 }: OrderTaskCardProps) 
           <ChevronIcon className="transition-transform duration-200 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
         </Link>
       </div>
-
-      <TapeStrip progress={progress} />
     </li>
   )
 }

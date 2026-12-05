@@ -15,7 +15,7 @@ import { useTasks } from '../hooks/useTasks'
 import { partitionTasks } from '../lib/groupTasks'
 import { matchesStatusFilter, readStatusFilter } from '../lib/statusFilter'
 import type { StatusFilter } from '../lib/statusFilter'
-import { isTaskFinished } from '../lib/taskLabels'
+import { isTaskFinished, TASK_TYPE_LABELS } from '../lib/taskLabels'
 import { TASK_TYPES } from '../types'
 import type { TaskStatus, TaskType } from '../types'
 
@@ -83,30 +83,26 @@ export function TasksPage() {
   const hasOpen = openOutbound.length + openReturns.length > 0
 
   // The progress card counts jobs (cards), ignoring the status chip but following the
-  // type filter, so "تسليم للعميل" shows how far the deliveries alone have come.
+  // type filter, so "تسليم للعميل" shows how far the deliveries alone have come. The
+  // card is told which type that is, so its heading says what the figure covers.
   const liveJobs = [...allOutbound, ...allReturns].filter((job) => job.status !== 'CANCELLED')
   const doneJobs = liveJobs.filter((job) => job.status === 'COMPLETED').length
-
-  // Counts come from what is loaded, before the status chip is applied. The type
-  // filter is a server query, so with ALL selected every tab has a number; with one
-  // type selected only that tab does (the others were never fetched).
-  const typeCounts =
-    typeFilter === 'ALL'
-      ? {
-          ALL: allOutbound.length + allReturns.length,
-          DELIVERY_TO_CLIENT: allOutbound.length,
-          RETURN_PICKUP: allReturns.length,
-        }
-      : { [typeFilter]: typeFilter === 'DELIVERY_TO_CLIENT' ? allOutbound.length : allReturns.length }
 
   return (
     <div className="min-h-dvh bg-surface">
       <AppBar title="مهامي" actions={<HeaderActions />} />
 
       <main className="mx-auto w-full max-w-4xl px-4 pt-3 pb-8">
-        {!tasks.isPending && !tasks.isError ? (
+        {/* Reserved while loading so the filters below do not jump when the card lands. */}
+        {tasks.isPending ? (
+          <div aria-hidden="true" className="mb-3 h-[7.25rem] animate-pulse rounded-xl border border-border-strong bg-card" />
+        ) : !tasks.isError ? (
           <div className="mb-3">
-            <ProgressTape done={doneJobs} total={liveJobs.length} />
+            <ProgressTape
+              done={doneJobs}
+              total={liveJobs.length}
+              scope={typeFilter === 'ALL' ? undefined : TASK_TYPE_LABELS[typeFilter]}
+            />
           </div>
         ) : null}
 
@@ -115,13 +111,14 @@ export function TasksPage() {
           status={statusFilter}
           onTypeChange={(next) => updateFilters(next, statusFilter)}
           onStatusChange={(next) => updateFilters(typeFilter, next)}
-          counts={typeCounts}
-          hasMore={tasks.hasNextPage}
           disabled={tasks.isPending}
         />
 
         {/* Keyed by the filters so the cards play their entrance again on every change. */}
-        <div className="mt-4" key={`${typeFilter}-${statusFilter}`}>
+        <div
+          className={`mt-4 transition-opacity duration-150 ${tasks.isPlaceholderData ? 'opacity-60' : ''}`}
+          key={`${typeFilter}-${statusFilter}`}
+        >
           {tasks.isPending ? <TaskListSkeleton /> : null}
 
           {tasks.isError ? (
@@ -261,7 +258,7 @@ function TaskListSkeleton() {
 
       <ul aria-hidden="true" className={CARD_GRID}>
         {[0, 1, 2].map((index) => (
-          <li key={index} className="h-40 animate-pulse rounded-2xl border border-border bg-card" />
+          <li key={index} className="h-40 animate-pulse rounded-xl border border-border-strong bg-card" />
         ))}
       </ul>
     </>

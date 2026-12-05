@@ -20,36 +20,66 @@
   /** Dark slate. Headings and body text. */
   --color-secondary: #2d3748;
 
-  /** Teal. Secondary accent. */
-  --color-accent: #0da3a3;
+  /** Soft cyan. Secondary accent, from the shared palette. */
+  --color-accent: #6bc8c7;
+  /** Brick. Destructive actions, kept apart from the red used for error text. */
+  --color-danger: #ae4021;
 
   /* Surfaces --------------------------------------------------------------- */
 
-  /** Pale blue. The page background behind the auth cards. */
-  --color-surface: #ebf6ff;
+  /** Near-white with a green cast. The page background, shared with the client app. */
+  --color-surface: #f7faf9;
   /** Warm off-white. Alternate section background. */
   --color-surface-warm: #fff9ee;
   /** Near-white. Cards sitting on `surface`. */
   --color-white-soft: #f7f7ff;
   /** Card, field and panel background. White in light mode, raised navy in dark. */
   --color-card: #ffffff;
+  /**
+   * A well INSIDE a card: chips, progress tracks, read-only boxes. `surface` is the
+   * page behind the cards and is too close to white to read on one.
+   */
+  --color-surface-soft: #e5f1fb;
 
   /* Lines and secondary text ----------------------------------------------- */
 
-  /** Muted blue-grey. Labels, helper text, placeholders. */
-  --color-muted: #8da6c4;
-  /** Input and card borders. */
+  /** Slate blue. Labels and helper text — secondary, but still meant to be read. */
+  --color-muted: #465772;
+  /** Pale blue-grey. Placeholders and hints that must recede. */
+  --color-faint: #94a3b8;
+  /** Dividers and rules inside a card. */
   --color-border: #d7e3ee;
+  /** The outline of a card, panel or field: one step stronger than a divider. */
+  --color-border-strong: #a4c5ed;
 
   /* Status ----------------------------------------------------------------- */
 
   --color-error: #dc2626;
   --color-success: #16803c;
 
+  /* Order and task states --------------------------------------------------- */
+  /*
+   * Four state palettes, shared with the client app so a status reads the same to the
+   * employee and to the customer. Each is a fill plus the text colour that sits on it.
+   */
+
+  /** Waiting on someone else. */
+  --color-state-wait: #fff4e5;
+  --color-state-wait-text: #b36200;
+  /** Under way. */
+  --color-state-active: #e8f0fe;
+  --color-state-active-text: #2a56c6;
+  /** Finished. */
+  --color-state-done: #e6f6ec;
+  --color-state-done-text: #1e7a45;
+  /** Cancelled, rejected or damaged. */
+  --color-state-bad: #fdeaea;
+  --color-state-bad-text: #b3261e;
+
   /* Type ------------------------------------------------------------------- */
 
-  --font-sans: "Changa", "Segoe UI", Tahoma, "Noto Sans Arabic", ui-sans-serif,
-    system-ui, sans-serif;
+  --font-sans: "Changa Variable", "Changa", "Segoe UI", Tahoma, "Noto Sans Arabic",
+    ui-sans-serif, system-ui, sans-serif;
   /* One typeface everywhere: `font-mono` resolves to Changa too. */
   --font-mono: var(--font-sans);
 
@@ -134,15 +164,29 @@
   --color-header: #2a2950;
   --color-secondary: #e7e9f2;
   --color-accent: #2fc4c4;
+  --color-danger: #e2795c;
 
   --color-surface: #101120;
   --color-surface-warm: #1d1912;
   --color-white-soft: #1d1e33;
   --color-card: #1a1b2e;
+  --color-surface-soft: #24263f;
 
   --color-muted: #9aa5bd;
+  --color-faint: #7c879e;
   --color-border: #2c2e4a;
+  --color-border-strong: #3c3f63;
 
   --color-error: #f87171;
   --color-success: #4ade80;
+
+  /* The state fills are dark surfaces here; the text colours lift to stay legible. */
+  --color-state-wait: #3a2a10;
+  --color-state-wait-text: #f0b872;
+  --color-state-active: #16284d;
+  --color-state-active-text: #8fb4ff;
+  --color-state-done: #10301d;
+  --color-state-done-text: #6ddb9c;
+  --color-state-bad: #3a1716;
+  --color-state-bad-text: #f49a94;
 }

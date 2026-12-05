@@ -22,7 +22,7 @@ const VARIANTS = {
   secondary:
     'border border-border bg-card text-secondary hover:border-primary/50 disabled:text-muted',
   ghost: 'text-primary hover:bg-primary-soft disabled:text-muted',
-  danger: 'border border-error/30 bg-error/5 text-error hover:bg-error/10 disabled:text-error/40',
+  danger: 'border border-danger/40 bg-card text-danger hover:bg-danger/5 disabled:text-danger/40',
 } as const
 
 export function Button({
@@ -38,7 +38,7 @@ export function Button({
       {...props}
       type={type}
       className={[
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 sm:min-h-10',
+        'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 sm:min-h-10',
         'text-sm font-semibold transition-colors',
         'disabled:cursor-not-allowed',
         fullWidth ? 'w-full sm:w-fit sm:min-w-40 sm:px-6' : '',

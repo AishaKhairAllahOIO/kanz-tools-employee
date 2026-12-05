@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, ScrollRestoration } from 'react-router-dom'
 
 import { LoadingScreen } from '@/shared/components/LoadingScreen'
 
@@ -18,6 +18,8 @@ export function RootLayout() {
           <Outlet />
         </Suspense>
       </main>
+      {/* Back returns to the same scroll position, e.g. the card that was opened. */}
+      <ScrollRestoration />
     </div>
   )
 }

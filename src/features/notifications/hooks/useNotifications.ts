@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import type { InfiniteData } from '@tanstack/react-query'
 
 import { queryKeys } from '@/shared/api/queryKeys'
 
@@ -25,6 +26,12 @@ export interface NotificationsView {
  *
  * Keyset-paginated like the task list: the cursor is opaque and passed straight back.
  */
+const toView = (data: InfiniteData<NotificationsPage, string | undefined>): NotificationsView => ({
+  items: data.pages.flatMap((page) => page.items),
+  // Every page repeats the same total; the first is the freshest read of it.
+  unreadCount: data.pages[0]?.unreadCount ?? 0,
+})
+
 export function useNotifications() {
   return useInfiniteQuery<
     NotificationsPage,
@@ -37,11 +44,7 @@ export function useNotifications() {
     queryFn: ({ pageParam }) => notificationsApi.listNotifications({ cursor: pageParam }),
     initialPageParam: undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-    select: (data) => ({
-      items: data.pages.flatMap((page) => page.items),
-      // Every page repeats the same total; the first is the freshest read of it.
-      unreadCount: data.pages[0]?.unreadCount ?? 0,
-    }),
+    select: toView,
     refetchInterval: POLL_INTERVAL_MS,
     refetchOnWindowFocus: true,
     staleTime: 10_000,

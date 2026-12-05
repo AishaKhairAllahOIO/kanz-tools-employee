@@ -23,15 +23,16 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
 /**
  * Badge classes per status.
  *
- * Colour is never the only signal — every badge also carries its Arabic label — so
- * these stay readable without relying on hue alone.
+ * The four state palettes come from the shared design tokens, so a status looks the
+ * same here as it does to the customer. Colour is never the only signal — every badge
+ * also carries its Arabic label — so these stay readable without relying on hue alone.
  */
 export const TASK_STATUS_BADGE: Record<TaskStatus, string> = {
-  PENDING: 'bg-surface text-muted border-border',
-  ASSIGNED: 'bg-primary-soft text-secondary border-primary/40',
-  IN_PROGRESS: 'bg-accent/10 text-accent border-accent/40',
-  COMPLETED: 'bg-success/10 text-success border-success/40',
-  CANCELLED: 'bg-error/5 text-error border-error/30',
+  PENDING: 'border-border bg-surface text-muted',
+  ASSIGNED: 'border-state-wait-text/25 bg-state-wait text-state-wait-text',
+  IN_PROGRESS: 'border-state-active-text/25 bg-state-active text-state-active-text',
+  COMPLETED: 'border-state-done-text/25 bg-state-done text-state-done-text',
+  CANCELLED: 'border-state-bad-text/25 bg-state-bad text-state-bad-text',
 }
 
 /** A task the employee can still act on. Cancelled and completed work is read-only. */
@@ -44,14 +45,3 @@ export function isTaskFinished(status: TaskStatus): boolean {
   return status === 'COMPLETED' || status === 'CANCELLED'
 }
 
-/**
- * How far along a status is, 0..1, for the tape strip on a card. A rough visual cue,
- * not a measured quantity: assigned has barely started, in progress is past halfway.
- */
-export const TASK_STATUS_PROGRESS: Record<TaskStatus, number> = {
-  PENDING: 0,
-  ASSIGNED: 0.25,
-  IN_PROGRESS: 0.6,
-  COMPLETED: 1,
-  CANCELLED: 0,
-}

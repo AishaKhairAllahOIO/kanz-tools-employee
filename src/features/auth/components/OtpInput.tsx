@@ -130,7 +130,7 @@ export function OtpInput({
             'size-11 rounded-lg border bg-card text-center text-lg font-semibold text-secondary sm:size-12',
             'transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             'disabled:cursor-not-allowed disabled:bg-surface/60',
-            invalid ? 'border-error' : 'border-border focus:border-primary',
+            invalid ? 'border-error' : 'border-border-strong focus:border-primary',
           ].join(' ')}
         />
       ))}

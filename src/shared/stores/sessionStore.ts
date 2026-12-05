@@ -138,3 +138,20 @@ export function selectEmployeeId(state: SessionState): string | null {
 export function selectHasPermission(permission: string) {
   return (state: SessionState): boolean => state.claims?.permissions.includes(permission) ?? false
 }
+
+/**
+ * Keep every open tab on the same session.
+ *
+ * Each tab holds its own copy of the store in memory; only `localStorage` is shared.
+ * Without this, one tab refreshing rotates the refresh token while another tab still
+ * holds the old one. That tab's next refresh would replay a dead token, the server
+ * would answer REFRESH_TOKEN_REUSE and revoke EVERY session the employee has. The same
+ * goes for signing out: the other tabs must see it, not keep working on a dead session.
+ *
+ * `storage` fires only in the tabs that did NOT make the change, so there is no loop.
+ */
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'kanz-employee-session') void useSessionStore.persist.rehydrate()
+  })
+}

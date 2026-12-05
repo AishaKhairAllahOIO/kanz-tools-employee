@@ -125,7 +125,9 @@ export async function handoverOrder(
   }
 
   const now = new Date().toISOString()
-  for (const task of tasks) taskMockStore.patch(task.id, { status: 'COMPLETED', completedAt: now })
+  for (const task of tasks) {
+    taskMockStore.patch(task.id, { status: 'COMPLETED', completedAt: now, paymentStatus: 'PAID', amountDue: '0' })
+  }
 
   return { orderId, status: 'RECEIVED', taskIds: tasks.map((task) => task.id) }
 }

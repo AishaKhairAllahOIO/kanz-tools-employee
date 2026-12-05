@@ -106,8 +106,8 @@ export function ProfilePage() {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
-      <dt className="text-muted">{label}</dt>
-      <dd className="font-medium text-secondary">{children}</dd>
+      <dt className="shrink-0 text-muted">{label}</dt>
+      <dd className="min-w-0 text-end font-medium text-secondary [overflow-wrap:anywhere]">{children}</dd>
     </div>
   )
 }

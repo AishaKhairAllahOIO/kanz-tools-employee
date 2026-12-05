@@ -10,7 +10,7 @@ export { taskRoutes } from './routes'
 export { useTasks } from './hooks/useTasks'
 export { useTask } from './hooks/useTask'
 export { useOrderOutboundTasks } from './hooks/useOrderOutboundTasks'
-export type { OrderOutboundTasks } from './hooks/useOrderOutboundTasks'
+export type { OrderOutboundTasks, OrderPayment } from './hooks/useOrderOutboundTasks'
 export { TaskStatusBadge } from './components/TaskStatusBadge'
 export { AddressCard } from './components/AddressCard'
 export { taskMockStore } from './mock/store'
@@ -21,6 +21,8 @@ export type {
   DeliveryTask,
   DeliveryTaskDetail,
   ListTasksParams,
+  PaymentMethod,
+  PaymentStatus,
   TaskStatus,
   TaskType,
 } from './types'

@@ -109,9 +109,21 @@ export async function enablePush(): Promise<NotificationPermission> {
  * Re-registers on app start when the employee already allowed notifications, because
  * the token can rotate and the server moves it to whoever is signed in now.
  */
+let registrationRefreshed = false
+
 export async function refreshPushRegistration(): Promise<void> {
   if (getPushSupport() !== 'ready' || getPermission() !== 'granted') return
-  await enablePush()
+  // Every screen mounts its own app bar, and so its own call to this. Once per page
+  // load is enough: re-asking FCM and the backend on every navigation is wasted traffic.
+  if (registrationRefreshed) return
+  registrationRefreshed = true
+
+  try {
+    await enablePush()
+  } catch (error) {
+    registrationRefreshed = false
+    throw error
+  }
 }
 
 /**
@@ -119,6 +131,8 @@ export async function refreshPushRegistration(): Promise<void> {
  * bearer token. Never throws, so sign-out can never be blocked by it.
  */
 export async function disablePush(): Promise<void> {
+  registrationRefreshed = false
+
   const token = readStoredToken()
   if (!token) return
 

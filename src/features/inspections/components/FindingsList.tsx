@@ -72,9 +72,9 @@ export function FindingsList({
                     aria-invalid={rowError ? true : undefined}
                     className={[
                       'min-h-11 min-w-0 flex-1 rounded-lg border bg-card px-3 text-base text-secondary',
-                      'placeholder:text-muted/70',
+                      'placeholder:text-faint',
                       'transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-                      rowError ? 'border-error' : 'border-border focus:border-primary',
+                      rowError ? 'border-error' : 'border-border-strong focus:border-primary',
                     ].join(' ')}
                   />
 

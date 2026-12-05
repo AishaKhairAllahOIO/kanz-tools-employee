@@ -24,6 +24,13 @@ import { router } from './router/router'
  * Called once, from `App.tsx` module scope, before the first render.
  */
 export function setupAuthBridge(): void {
+  // However the session ends (this tab, another tab, expiry), the cached responses
+  // belonged to it. Dropping them here covers the path no handler sees: a sign-out in
+  // another tab, which arrives as a storage event rather than a call.
+  useSessionStore.subscribe((state, previous) => {
+    if (previous.accessToken && !state.accessToken) queryClient.clear()
+  })
+
   configureAuthBridge({
     refreshSession: (refreshToken) => authApi.refreshSession(refreshToken),
 

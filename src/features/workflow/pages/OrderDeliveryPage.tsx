@@ -158,7 +158,7 @@ function OrderDeliveryView({ orderId }: { orderId: string }) {
           state={handoverState}
           summary={delivered ? 'تم تسليم الطلب.' : undefined}
         >
-          {handoverState === 'current' ? <HandoverPanel orderId={orderId} /> : null}
+          {handoverState === 'current' ? <HandoverPanel orderId={orderId} payment={outbound.payment} /> : null}
         </StepCard>
       </main>
 

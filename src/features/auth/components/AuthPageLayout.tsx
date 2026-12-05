@@ -52,7 +52,7 @@ export function AuthPageLayout({
               {title}
             </h1>
 
-            <div className="rounded-2xl bg-card p-5 shadow-sm sm:p-7">
+            <div className="rounded-xl bg-card p-5 shadow-sm sm:p-7">
               {description ? (
                 <div className="mb-5 text-center text-sm text-muted">{description}</div>
               ) : null}

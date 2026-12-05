@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import type { MouseEvent, ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+
+import { hasAppHistory } from '@/shared/lib/useGoBack'
 
 import { BackIcon } from './Icons'
 import { Logo } from './Logo'
@@ -24,21 +26,36 @@ import { Logo } from './Logo'
  */
 interface AppBarProps {
   title: string
-  /** Route to return to. Omit on a top-level screen. */
+  /**
+   * Where to go back to when there is no earlier screen of the app to return to (the
+   * page was opened directly). Otherwise the arrow goes back in history, so the previous
+   * screen comes back exactly as it was, filters included. Omit on a top-level screen.
+   */
   backTo?: string
   /** Rendered at the far end of the bar: the notifications bell and the account. */
   actions?: ReactNode
 }
 
 export function AppBar({ title, backTo, actions }: AppBarProps) {
+  const navigate = useNavigate()
+
+  const handleBack = (event: MouseEvent<HTMLAnchorElement>) => {
+    // Leave modified clicks (new tab, new window) to the browser and the link's href.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (!hasAppHistory()) return
+    event.preventDefault()
+    void navigate(-1)
+  }
+
   return (
     <header className="sticky top-0 z-10 rounded-b-3xl bg-linear-to-l from-header to-[color-mix(in_srgb,var(--color-header)_78%,black)] shadow-lg shadow-header/25">
       <div className="flex h-16 w-full items-center gap-3 px-4 sm:px-6 lg:px-8">
         {backTo ? (
           <Link
             to={backTo}
+            onClick={handleBack}
             aria-label="رجوع"
-            className="-ms-2 flex size-10 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 active:bg-white/25"
           >
             <BackIcon />
           </Link>

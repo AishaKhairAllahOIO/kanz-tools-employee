@@ -1,5 +1,4 @@
-import { useState } from 'react'
-
+import type { OrderPayment } from '@/features/tasks'
 import { getErrorCode } from '@/shared/api/errors'
 import { Button } from '@/shared/components/Button'
 
@@ -11,107 +10,82 @@ import { InlineError } from './InlineError'
 /**
  * Hand the order to the customer.
  *
- * The employee cannot read the order, so the payment method is unknown up front. The
- * first attempt therefore sends `{}`, which is exactly right for an online-paid order.
- * If the server answers FULL_CASH_COLLECTION_REQUIRED the order is a cash one, and
- * only then does the screen ask for the amount and the confirmation. Showing cash
- * fields to everyone would invite sending them for an online order, which is its own
- * error (CASH_COLLECTION_NOT_APPLICABLE).
+ * The server tells the screen how the order is paid (`paymentMethod`, `paymentStatus`,
+ * `amountDue` on the task), so the employee never types a number:
+ *
+ *   cash, still pending   ONE button, "تم الدفع", and no figure on screen. The amount
+ *                         sent is the server's own `amountDue`, and the server checks it
+ *                         against the order total again before recording anything — so
+ *                         what is verified is always the real price.
+ *   paid online / paid    nothing to collect; a plain handover, sending no cash fields
+ *                         (sending them for an online order is CASH_COLLECTION_NOT_APPLICABLE).
+ *
+ * While the request runs the screen says it is verifying the payment; the handover is
+ * only shown as done once the server has confirmed it.
  */
-const AMOUNT_PATTERN = /^\d{1,10}(\.\d{1,2})?$/
+interface HandoverPanelProps {
+  orderId: string
+  payment: OrderPayment | null
+}
 
-export function HandoverPanel({ orderId }: { orderId: string }) {
+export function HandoverPanel({ orderId, payment }: HandoverPanelProps) {
   const handover = useHandoverOrder(orderId)
-  const [needsCash, setNeedsCash] = useState(false)
-  const [amount, setAmount] = useState('')
-  const [received, setReceived] = useState(false)
-  const [amountError, setAmountError] = useState<string | undefined>()
 
-  const run = (payload: Parameters<typeof handover.mutate>[0]) => {
-    handover.mutate(payload, {
-      onError: (error) => {
-        if (getErrorCode(error) === 'FULL_CASH_COLLECTION_REQUIRED') setNeedsCash(true)
-      },
-    })
-  }
+  const mustCollectCash =
+    payment?.method === 'CASH' && payment.status === 'PENDING' && payment.amountDue !== null
 
-  // The "cash needed" answer is the prompt for the next step, not an error to show.
-  const shownError =
-    handover.error && getErrorCode(handover.error) === 'FULL_CASH_COLLECTION_REQUIRED' && !needsCash
-      ? null
-      : handover.error
+  // The server refuses a cash handover whose amount is not the order total. Seeing that
+  // here means the figure on screen is out of date or differs from the order: say so
+  // instead of showing a bare code.
+  const amountRejected = getErrorCode(handover.error) === 'FULL_CASH_COLLECTION_REQUIRED'
 
-  if (!needsCash) {
+  if (mustCollectCash && payment.amountDue !== null) {
+    const amountDue = payment.amountDue
+
     return (
-      <>
-        <InlineError error={shownError} />
-        <ConfirmButton
-          label="تسليم الطلب للعميل"
-          confirmLabel="تأكيد التسليم"
-          warning="سيُسجَّل الطلب كمُسلَّم ولا يمكن التراجع عن ذلك."
-          isPending={handover.isPending}
-          onConfirm={() => run({})}
-        />
-      </>
-    )
-  }
+      <div className="flex flex-col gap-3">
+        {handover.isPending ? (
+          <p role="status" className="flex items-center gap-2 text-sm text-muted">
+            <span className="size-4 animate-spin rounded-full border-2 border-border border-t-primary" />
+            جارٍ التحقق من الدفع وتسجيل التسليم…
+          </p>
+        ) : null}
 
-  const submitCash = () => {
-    const normalized = amount.trim()
-    if (!AMOUNT_PATTERN.test(normalized)) {
-      setAmountError('أدخل المبلغ بالأرقام، مع منزلتين عشريتين كحدٍّ أقصى.')
-      return
-    }
-    if (!received) {
-      setAmountError('أكّد استلام المبلغ نقدًا أولًا.')
-      return
-    }
-    setAmountError(undefined)
-    run({ cashPaymentReceived: true, amount: normalized, currency: 'SYP' })
+        {amountRejected ? (
+          <p role="alert" className="rounded-lg border border-error/30 bg-error/5 p-3 text-sm text-error">
+            تعذّر التحقق من الدفع: المبلغ لا يطابق إجمالي الطلب لدى النظام. حدّث الصفحة، وإن تكرر ذلك فراجع الإدارة.
+          </p>
+        ) : (
+          <InlineError error={handover.error} />
+        )}
+
+        <Button
+          disabled={handover.isPending}
+          onClick={() => handover.mutate({ cashPaymentReceived: true, amount: amountDue, currency: 'SYP' })}
+        >
+          {handover.isPending ? 'جارٍ التحقق…' : 'تم الدفع'}
+        </Button>
+      </div>
+    )
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <p role="status" className="rounded-lg border border-primary/40 bg-primary-soft p-3 text-sm text-secondary">
-        هذا الطلب مدفوع نقدًا. حصّل كامل المبلغ من العميل ثم أدخله هنا — يجب أن يطابق إجمالي الطلب تمامًا.
-      </p>
+      {payment?.status === 'PAID' || payment?.method === 'ONLINE_MOCK' ? (
+        <p className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm text-success">
+          الدفع مؤكَّد مسبقًا. لا يوجد مبلغ للتحصيل.
+        </p>
+      ) : null}
 
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium text-muted">المبلغ المُستلَم (ل.س)</span>
-        <input
-          dir="ltr"
-          inputMode="decimal"
-          value={amount}
-          onChange={(event) => {
-            setAmount(event.target.value)
-            setAmountError(undefined)
-          }}
-          disabled={handover.isPending}
-          placeholder="0.00"
-          className="min-h-11 rounded-lg border border-border bg-card px-3 text-start"
-        />
-      </label>
-
-      <label className="flex min-h-11 items-center gap-2 text-sm text-secondary">
-        <input
-          type="checkbox"
-          checked={received}
-          onChange={(event) => {
-            setReceived(event.target.checked)
-            setAmountError(undefined)
-          }}
-          disabled={handover.isPending}
-          className="size-5"
-        />
-        استلمت المبلغ كاملًا نقدًا
-      </label>
-
-      {amountError ? <p className="text-sm text-error">{amountError}</p> : null}
       <InlineError error={handover.error} />
 
-      <Button disabled={handover.isPending} onClick={submitCash}>
-        {handover.isPending ? 'جارٍ التنفيذ…' : 'تأكيد التسليم واستلام المبلغ'}
-      </Button>
+      <ConfirmButton
+        label="تسليم الطلب للعميل"
+        confirmLabel="تأكيد التسليم"
+        warning="سيُسجَّل الطلب كمُسلَّم ولا يمكن التراجع عن ذلك."
+        isPending={handover.isPending}
+        onConfirm={() => handover.mutate({})}
+      />
     </div>
   )
 }

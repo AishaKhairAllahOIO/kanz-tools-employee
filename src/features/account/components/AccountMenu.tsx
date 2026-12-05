@@ -115,7 +115,7 @@ export function AccountMenu() {
                   ].join(' ')
                 }
               >
-                <Icon className="size-[18px]" />
+                <Icon className="size-[1.125rem]" />
                 {label}
               </NavLink>
             ))}

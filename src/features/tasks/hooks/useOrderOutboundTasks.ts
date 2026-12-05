@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 
 import { deriveGroupStatus } from '../lib/groupTasks'
-import type { DeliveryTask, TaskStatus } from '../types'
+import type { DeliveryTask, PaymentMethod, PaymentStatus, TaskStatus } from '../types'
 
 import { useTasks } from './useTasks'
 
@@ -20,8 +20,18 @@ import { useTasks } from './useTasks'
  * It shares the list's query key, so opening the order from the task list costs
  * nothing when that tab is already loaded.
  */
+/** The order's payment, as the server reports it on its tasks. */
+export interface OrderPayment {
+  method: PaymentMethod | null
+  status: PaymentStatus | null
+  /** Decimal string in SYP; null when unknown. */
+  amountDue: string | null
+}
+
 export interface OrderOutboundTasks {
   tasks: DeliveryTask[]
+  /** Payment is an order-level fact, so any of the order's tasks carries it. Null with no tasks. */
+  payment: OrderPayment | null
   /** The least-advanced status among the order's live tasks; null when there are none. */
   status: TaskStatus | null
   isPending: boolean
@@ -43,8 +53,18 @@ export function useOrderOutboundTasks(orderId: string): OrderOutboundTasks {
     [query.data, orderId],
   )
 
+  const first = tasks[0]
+  const payment = useMemo<OrderPayment | null>(
+    () =>
+      first
+        ? { method: first.paymentMethod, status: first.paymentStatus, amountDue: first.amountDue }
+        : null,
+    [first],
+  )
+
   return {
     tasks,
+    payment,
     status: tasks.length > 0 ? deriveGroupStatus(tasks) : null,
     isPending: query.isPending || (hasNextPage && !isError),
     isError,

@@ -1,4 +1,4 @@
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 
 import { HeaderActions } from '@/features/account'
 import { getErrorMessage, normalizeApiError } from '@/shared/api/errors'
@@ -7,6 +7,7 @@ import { ErrorState } from '@/shared/components/ErrorState'
 import { LoadingScreen } from '@/shared/components/LoadingScreen'
 import { paths } from '@/shared/config/paths'
 import { formatDateTime } from '@/shared/lib/formatDateTime'
+import { useGoBack } from '@/shared/lib/useGoBack'
 
 import { InspectionForm } from '../components/InspectionForm'
 import { InspectionSummary } from '../components/InspectionSummary'
@@ -22,8 +23,8 @@ import type { ConditionInspection, CreateInspectionRequest } from '../types'
  * read-only summary depending on what is already there.
  *
  * After a successful save the employee goes straight back to the order's delivery
- * screen, where the next item is waiting to be inspected. `replace` so Back does not
- * return to a form that has already been submitted. The order's inspection list is
+ * screen, where the next item is waiting to be inspected. That is a step BACK in history
+ * (the form was opened from there), so the submitted form is not left behind it. The order's inspection list is
  * invalidated by the save, so that screen shows the item as done.
  */
 export function InspectionFormPage() {
@@ -37,7 +38,7 @@ export function InspectionFormPage() {
 function InspectionFormView({ orderId, itemId }: { orderId: string; itemId: string }) {
   const inspections = useOrderInspections(orderId)
   const createInspection = useCreateInspection()
-  const navigate = useNavigate()
+  const goBack = useGoBack(paths.orderDelivery(orderId))
 
   const existing = inspections.data?.find(
     (row) => row.orderItemId === itemId && row.stage === 'PRE_DELIVERY',
@@ -45,7 +46,7 @@ function InspectionFormView({ orderId, itemId }: { orderId: string; itemId: stri
 
   const handleSubmit = async (payload: CreateInspectionRequest) => {
     await createInspection.mutateAsync({ orderId, orderItemId: itemId, payload })
-    navigate(paths.orderDelivery(orderId), { replace: true })
+    goBack()
   }
 
   return (

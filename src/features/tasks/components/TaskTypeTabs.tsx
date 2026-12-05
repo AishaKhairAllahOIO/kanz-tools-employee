@@ -8,17 +8,16 @@ import type { TaskType } from '../types'
  * in place rather than navigating anywhere. The value lives in the URL (see
  * TasksPage), so a filtered list can be reloaded or shared and comes back the same.
  *
- * `counts` are optional and only shown for the tabs that have one: the type filter is
- * a server query, so the page only knows the sizes of what it has loaded. `hasMore`
- * adds a "+" because another page may still add to a count.
+ * No counts on the tabs. The type filter is a server query over a paginated list, so
+ * the page only ever knows the size of what it has loaded: picking a type fetches a
+ * fresh page of that type alone and returns more of it than the mixed page held, and
+ * the number on the tab would climb the moment it was tapped. A number that changes
+ * when you look at it is worse than no number. Real totals need a summary endpoint on
+ * the API; until then the list itself is the answer to "how many".
  */
-export type TaskTypeCounts = Partial<Record<TaskType | 'ALL', number>>
-
 interface TaskTypeTabsProps {
   value: TaskType | 'ALL'
   onChange: (value: TaskType | 'ALL') => void
-  counts?: TaskTypeCounts
-  hasMore?: boolean
   disabled?: boolean
 }
 
@@ -28,20 +27,14 @@ const TABS: Array<{ value: TaskType | 'ALL'; label: string }> = [
   { value: 'RETURN_PICKUP', label: TASK_TYPE_LABELS.RETURN_PICKUP },
 ]
 
-export function TaskTypeTabs({
-  value,
-  onChange,
-  counts = {},
-  hasMore = false,
-  disabled = false,
-}: TaskTypeTabsProps) {
+export function TaskTypeTabs({ value, onChange, disabled = false }: TaskTypeTabsProps) {
   const activeIndex = Math.max(0, TABS.findIndex((tab) => tab.value === value))
 
   return (
     <div
       role="tablist"
       aria-label="نوع المهمة"
-      className="relative isolate grid w-full grid-cols-3 rounded-xl bg-surface p-1 lg:w-[24rem] lg:shrink-0"
+      className="relative isolate grid w-full grid-cols-3 rounded-xl bg-surface-soft p-1 lg:w-[22rem] lg:shrink-0"
     >
       {/*
         One orange pill that slides under the selected tab instead of three that
@@ -56,7 +49,6 @@ export function TaskTypeTabs({
 
       {TABS.map((tab) => {
         const isSelected = tab.value === value
-        const count = counts[tab.value]
 
         return (
           <button
@@ -67,23 +59,14 @@ export function TaskTypeTabs({
             disabled={disabled}
             onClick={() => onChange(tab.value)}
             className={[
-              'relative z-10 flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold whitespace-nowrap transition-colors duration-300',
+              'relative z-10 flex min-h-10 min-w-0 items-center justify-center rounded-lg px-1 text-center',
+              'text-xs leading-4 font-semibold transition-colors duration-300',
+              'sm:px-3 sm:text-sm sm:whitespace-nowrap',
               'disabled:cursor-not-allowed disabled:opacity-60',
               isSelected ? 'text-white' : 'text-secondary hover:text-primary',
             ].join(' ')}
           >
             {tab.label}
-            {count !== undefined ? (
-              <span
-                className={[
-                  'min-w-5 rounded-full px-1.5 text-center text-xs font-bold leading-5 transition-colors duration-300',
-                  isSelected ? 'bg-white/25 text-white' : 'bg-card text-secondary',
-                ].join(' ')}
-              >
-                {count}
-                {hasMore ? '+' : ''}
-              </span>
-            ) : null}
           </button>
         )
       })}

@@ -1,5 +1,14 @@
 import type { DeliveryAddressSnapshot, DeliveryTask } from '../types'
 
+/** Product names for the fixtures, picked by the unit id's last digit. */
+const MOCK_UNIT_TITLES = ['مثقاب كهربائي', 'منشار دائري', 'سقالة معدنية', 'ضاغط هواء', 'آلة لحام']
+
+/** Orders paid in cash, and what is left to collect on each. The rest are paid online. */
+const MOCK_CASH_DUE: Record<string, string> = {
+  'aaaaaaaa-0000-4000-8000-00000000000a': '145.05',
+  'dddddddd-0000-4000-8000-00000000000d': '80.00',
+}
+
 /**
  * Task fixtures.
  *
@@ -65,8 +74,24 @@ interface MockTaskSeed extends DeliveryTask {
   deliveryAddressSnapshot: DeliveryAddressSnapshot | null
 }
 
-function task(seed: Omit<MockTaskSeed, 'assignedEmployeeId' | 'assignedBy'>): MockTaskSeed {
-  return { ...seed, assignedEmployeeId: MOCK_EMPLOYEE_ID, assignedBy: ASSIGNED_BY }
+function task(
+  seed: Omit<
+    MockTaskSeed,
+    'assignedEmployeeId' | 'assignedBy' | 'amountDue' | 'paymentMethod' | 'paymentStatus' | 'orderNumber' | 'unitTitle'
+  >,
+): MockTaskSeed {
+  const cashDue = MOCK_CASH_DUE[seed.orderId]
+
+  return {
+    ...seed,
+    assignedEmployeeId: MOCK_EMPLOYEE_ID,
+    assignedBy: ASSIGNED_BY,
+    amountDue: cashDue ?? '0',
+    paymentMethod: cashDue ? 'CASH' : 'ONLINE_MOCK',
+    paymentStatus: cashDue ? 'PENDING' : 'PAID',
+    orderNumber: seed.orderId,
+    unitTitle: MOCK_UNIT_TITLES[Number.parseInt(seed.unitId.slice(-1), 16) % MOCK_UNIT_TITLES.length] ?? null,
+  }
 }
 
 export const MOCK_TASKS: MockTaskSeed[] = [

@@ -59,8 +59,36 @@ export const apiClient = createClient()
 
 /* ------------------------------------------------------- request: bearer token */
 
-apiClient.interceptors.request.use((config) => {
-  const { accessToken } = useSessionStore.getState()
+/**
+ * Refresh a little BEFORE the access token expires, not after the server has already
+ * rejected it. Otherwise the first request after expiry is sent, fails with 401 (shown
+ * as a red error in the console and a wasted round trip on mobile data), and is only
+ * then replayed. The 401 path below stays as the safety net.
+ */
+const EXPIRY_SKEW_MS = 20_000
+/** A wrong device clock must not turn "about to expire" into "refresh on every request". */
+const MIN_PROACTIVE_GAP_MS = 30_000
+let lastProactiveRefreshAt = 0
+
+apiClient.interceptors.request.use(async (config) => {
+  let { accessToken } = useSessionStore.getState()
+  const { claims, refreshToken } = useSessionStore.getState()
+
+  const isExpiring =
+    claims?.exp !== undefined && claims.exp * 1000 - Date.now() < EXPIRY_SKEW_MS
+
+  if (
+    accessToken &&
+    refreshToken &&
+    isExpiring &&
+    !config.skipAuthRefresh &&
+    Date.now() - lastProactiveRefreshAt > MIN_PROACTIVE_GAP_MS
+  ) {
+    lastProactiveRefreshAt = Date.now()
+    // Single-flight: concurrent requests share this one refresh. On failure the bridge
+    // has already ended the session, so the request is abandoned.
+    accessToken = await ensureFreshSession()
+  }
 
   if (accessToken) {
     // The backend uses Passport's JWT bearer strategy; the scheme is always "Bearer".

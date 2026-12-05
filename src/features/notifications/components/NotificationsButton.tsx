@@ -82,7 +82,7 @@ export function NotificationsButton() {
         <div
           role="dialog"
           aria-label="الإشعارات"
-          className="fixed inset-x-3 top-[4.5rem] z-20 flex max-h-[min(32rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-header/15 sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-3 sm:w-[22rem]"
+          className="fixed inset-x-3 top-[4.5rem] z-20 flex max-h-[min(32rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-xl border border-border-strong bg-card shadow-xl shadow-header/15 sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-3 sm:w-[22rem]"
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <h2 className="text-base font-bold text-secondary">الإشعارات</h2>
@@ -120,7 +120,7 @@ export function NotificationsButton() {
 
             {!notifications.isPending && !notifications.isError && items.length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-                <span className="flex size-12 items-center justify-center rounded-full bg-surface text-muted">
+                <span className="flex size-12 items-center justify-center rounded-full bg-surface-soft text-muted">
                   <BellIcon className="size-6" />
                 </span>
                 <p className="text-sm font-semibold text-secondary">لا توجد إشعارات</p>

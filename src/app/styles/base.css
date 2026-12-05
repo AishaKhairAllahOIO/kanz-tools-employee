@@ -15,6 +15,26 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /*
+   * Desktop density.
+   *
+   * Every size in the app (spacing, type, controls, icons) is in rem, so one root size
+   * sets the density of the whole interface. On a desktop screen the default 16px made
+   * the UI feel oversized for a screen read from arm's length all day, so from the
+   * desktop breakpoint up the root is 80%: the layout an employee would get by setting
+   * the browser to 80% zoom, but chosen in the design instead of asked of each user.
+   *
+   * It is a percentage, not a pixel value, so a larger default text size set in the
+   * browser still scales it. Below the breakpoint the root stays at 100%: on a phone
+   * the controls must keep their full touch size. (`rem` in a media query is the
+   * browser default, so this threshold is 1024px whatever the root size is.)
+   */
+  @media (min-width: 64rem) {
+    html {
+      font-size: 80%;
+    }
+  }
+
   body {
     @apply min-h-dvh bg-card font-sans text-secondary antialiased;
   }

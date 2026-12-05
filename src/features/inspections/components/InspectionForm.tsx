@@ -186,7 +186,7 @@ export function InspectionForm(props: InspectionFormProps) {
           />
         </>
       ) : (
-        <p className="rounded-lg border border-border bg-surface/60 p-3 text-sm text-muted">
+        <p className="rounded-lg border border-border bg-surface-soft/60 p-3 text-sm text-muted">
           الدرجة «سليمة» تعني أن القطعة بلا أعطال ولا نواقص، فحقول البنود غير متاحة. غيّر الدرجة
           إن كان هناك ما يُسجَّل.
         </p>
@@ -278,9 +278,9 @@ function TextAreaField({ label, hint, error, ref, ...props }: TextAreaFieldProps
           aria-invalid={error ? true : undefined}
           className={[
             'mt-1.5 block w-full resize-y rounded-lg border bg-card px-3 py-2.5 text-base text-secondary',
-            'placeholder:text-muted/70',
+            'placeholder:text-faint',
             'transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-            error ? 'border-error' : 'border-border focus:border-primary',
+            error ? 'border-error' : 'border-border-strong focus:border-primary',
           ].join(' ')}
         />
       </label>

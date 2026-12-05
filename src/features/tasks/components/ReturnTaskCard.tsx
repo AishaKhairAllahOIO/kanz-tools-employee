@@ -4,10 +4,9 @@ import { BoxIcon, ChevronIcon, ClockIcon } from '@/shared/components/Icons'
 import { paths } from '@/shared/config/paths'
 import { formatDateTime } from '@/shared/lib/formatDateTime'
 
-import { TASK_STATUS_PROGRESS, isTaskActionable } from '../lib/taskLabels'
+import { isTaskActionable } from '../lib/taskLabels'
 import type { DeliveryTask } from '../types'
 
-import { TapeStrip } from './TapeStrip'
 import { TaskStatusBadge } from './TaskStatusBadge'
 
 /**
@@ -36,7 +35,7 @@ export function ReturnTaskCard({ task, number, index = 0 }: ReturnTaskCardProps)
     <li className="h-full animate-card-in" style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}>
       <Link
         to={paths.returnFlow(task.id)}
-        className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm transition-[translate,box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-xl border border-border-strong bg-card p-4 shadow-sm transition-[translate,box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -46,6 +45,12 @@ export function ReturnTaskCard({ task, number, index = 0 }: ReturnTaskCardProps)
           <TaskStatusBadge status={task.status} />
         </div>
 
+        {task.unitTitle ? (
+          <p className="truncate text-sm font-medium text-secondary" title={task.unitTitle}>
+            {task.unitTitle}
+          </p>
+        ) : null}
+
         {task.scheduledAt ? (
           <p className="flex items-center gap-1.5 text-sm">
             <ClockIcon className="size-4 shrink-0 text-muted" />
@@ -54,7 +59,7 @@ export function ReturnTaskCard({ task, number, index = 0 }: ReturnTaskCardProps)
           </p>
         ) : null}
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3">
           <span className="flex items-center gap-1.5 px-1 text-sm text-muted">
             <BoxIcon />
             قطعة واحدة
@@ -72,8 +77,6 @@ export function ReturnTaskCard({ task, number, index = 0 }: ReturnTaskCardProps)
             <ChevronIcon className="transition-transform duration-200 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
           </span>
         </div>
-
-        <TapeStrip progress={TASK_STATUS_PROGRESS[task.status]} />
       </Link>
     </li>
   )

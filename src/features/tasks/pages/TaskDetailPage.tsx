@@ -71,7 +71,7 @@ function TaskDetail({ taskId }: { taskId: string }) {
         />
 
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-4">
-        <section className="animate-card-in rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <section className="animate-card-in rounded-xl border border-border-strong bg-card p-4 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <h2 className="font-semibold text-secondary">{TASK_TYPE_LABELS[data.taskType]}</h2>
             <TaskStatusBadge status={data.status} />

@@ -42,10 +42,18 @@ export const TASK_STATUSES = [
  * act on one task. The list therefore groups outbound rows by `orderId` — see
  * `lib/groupTasks.ts`.
  *
- * What this row does NOT carry: the product, the customer's name, or any price. No
- * endpoint exposes an order to an employee (`GET /orders/:id` is CLIENT-only), so
- * the interface must work from these fields plus the address on the detail view.
+ * Payment and order facts come with the row (`amountDue`, `paymentMethod`,
+ * `paymentStatus`, `orderNumber`, `unitTitle`), because no endpoint exposes the order
+ * itself to an employee (`GET /orders/:id` is CLIENT-only). It still carries no
+ * customer name.
+ *
+ * Payment belongs to the ORDER, so every task of an order repeats the same three
+ * payment fields. `amountDue` is a decimal string in SYP: what is left to collect, and
+ * "0" once the payment is PAID.
  */
+export type PaymentMethod = 'CASH' | 'ONLINE_MOCK'
+export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED'
+
 export interface DeliveryTask {
   id: string
   orderId: string
@@ -61,6 +69,12 @@ export interface DeliveryTask {
   startedAt: string | null
   completedAt: string | null
   createdAt: string
+  /** What is left to collect, in SYP. Null when the order has no payment row. */
+  amountDue: string | null
+  paymentMethod: PaymentMethod | null
+  paymentStatus: PaymentStatus | null
+  orderNumber: string
+  unitTitle: string | null
 }
 
 /**

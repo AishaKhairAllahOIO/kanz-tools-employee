@@ -59,10 +59,10 @@ export function FormField({
           className={[
             'min-h-11 w-full rounded-lg border bg-card px-3 text-base text-secondary',
             canReveal ? 'pe-11' : '',
-            'placeholder:text-muted/70',
+            'placeholder:text-faint',
             'transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             'disabled:cursor-not-allowed disabled:bg-surface/60',
-            error ? 'border-error' : 'border-border focus:border-primary',
+            error ? 'border-error' : 'border-border-strong focus:border-primary',
           ].join(' ')}
         />
 
