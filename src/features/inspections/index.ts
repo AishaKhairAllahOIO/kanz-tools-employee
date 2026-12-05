@@ -13,7 +13,7 @@
  * serves, or a mock-mode pickup would never show up in the inspection list.
  */
 
-export { inspectionRoutes } from './routes'
+export { inspectionRoutes, preloadInspectionPages } from './routes'
 export { inspectionMockStore } from './mock/store'
 
 export { useInspection, useOrderInspections, useCreateInspection } from './hooks/useInspections'

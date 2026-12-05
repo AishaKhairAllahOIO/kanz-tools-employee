@@ -10,7 +10,7 @@ import type { AppNotification } from '../types'
  * branching on it is safe, unlike branching on the English text. An unknown type falls
  * back to the server's own text and just marks the notification read.
  *
- * Only the two types addressed to an EMPLOYEE are listed. The others the backend
+ * Only the types addressed to an EMPLOYEE are listed. The others the backend
  * creates (dispatch, payment, closure) go to the customer.
  */
 
@@ -27,6 +27,10 @@ const CONTENT: Record<string, Content> = {
   RETURN_ASSIGNED: {
     title: 'أُسندت إليك مهمة إرجاع',
     body: 'افتح مهام الإرجاع لاستلام القطعة من العميل.',
+  },
+  TECHNICIAN_ASSIGNED: {
+    title: 'أُسندت إليك زيارة فنّي',
+    body: 'افتح الزيارة لمعرفة الموعد والعنوان وتسجيل النتيجة.',
   },
 }
 
@@ -50,6 +54,9 @@ export function getNotificationPath(notification: AppNotification): string | nul
       return notification.referenceId ? paths.orderDelivery(notification.referenceId) : paths.tasks
     case 'RETURN_ASSIGNED':
       return `${paths.tasks}?type=RETURN_PICKUP`
+    // Carries the ORDER id, which is what the visit screen is keyed by.
+    case 'TECHNICIAN_ASSIGNED':
+      return notification.referenceId ? paths.visit(notification.referenceId) : paths.tasks
     default:
       return null
   }

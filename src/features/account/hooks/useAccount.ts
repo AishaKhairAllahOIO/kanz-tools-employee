@@ -17,6 +17,10 @@ export function useAccount() {
   return useQuery<AccountProfile>({
     queryKey: queryKeys.account.me(),
     queryFn: () => accountApi.getMe(),
+    // The header reads this on every screen, and each screen mounts its own header.
+    // The only change the app makes itself is a rename, which writes the answer into
+    // the cache, so refetching on every navigation buys nothing.
+    staleTime: 5 * 60_000,
   })
 }
 

@@ -23,3 +23,8 @@ export const workflowRoutes: RouteObject[] = [
   { path: paths.orderDelivery(':orderId'), element: createElement(OrderDeliveryPage) },
   { path: paths.returnFlow(':taskId'), element: createElement(ReturnTaskPage) },
 ]
+
+/** Warms the chunks a task card leads to. Called by the app layer once it is idle. */
+export function preloadWorkflowPages(): Promise<unknown> {
+  return Promise.all([OrderDeliveryPage.preload(), ReturnTaskPage.preload()])
+}

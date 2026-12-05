@@ -4,10 +4,21 @@ import type { InfiniteData } from '@tanstack/react-query'
 import { queryKeys } from '@/shared/api/queryKeys'
 
 import { notificationsApi } from '../api'
+import { getPermission, getPushSupport } from '../lib/push'
 import type { AppNotification, MarkAllReadResult, NotificationsPage } from '../types'
 
-/** How often the list is re-read while the tab is visible. */
+/** How often the list is re-read while the tab is visible and push is not available. */
 const POLL_INTERVAL_MS = 30_000
+/**
+ * With push on, the foreground message handler already invalidates this list the
+ * moment something arrives, so polling is only a safety net for a missed message.
+ */
+const POLL_INTERVAL_WITH_PUSH_MS = 120_000
+
+const pollInterval = (): number =>
+  getPushSupport() === 'ready' && getPermission() === 'granted'
+    ? POLL_INTERVAL_WITH_PUSH_MS
+    : POLL_INTERVAL_MS
 
 export interface NotificationsView {
   items: AppNotification[]
@@ -18,7 +29,7 @@ export interface NotificationsView {
 /**
  * The signed-in user's notifications.
  *
- * There is no push channel yet, so new notifications arrive by polling: every 30 s
+ * New notifications arrive by polling — every 30 s (every 2 min once push is on)
  * while the tab is visible (React Query pauses it in a background tab) and once when
  * the employee returns to the app. The app-wide default turns focus refetching off to
  * save mobile data; this query opts back in because a stale badge is the whole point
@@ -45,9 +56,12 @@ export function useNotifications() {
     initialPageParam: undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     select: toView,
-    refetchInterval: POLL_INTERVAL_MS,
+    refetchInterval: pollInterval,
     refetchOnWindowFocus: true,
-    staleTime: 10_000,
+    // Every screen mounts its own bell. A staleTime shorter than the poll made each
+    // navigation refetch the list; this keeps navigation free while polling and focus
+    // refetching (which ignore it) still do the real work.
+    staleTime: 30_000,
   })
 }
 

@@ -14,3 +14,8 @@ import { lazyPage } from '@/shared/lib/lazyPage'
 export const ProfilePage = lazyPage(() => import('./pages/ProfilePage'), (m) => m.ProfilePage)
 
 export const profileRoutes: RouteObject[] = [{ path: paths.profile, element: createElement(ProfilePage) }]
+
+/** Warms the profile chunk for the account menu. Called by the app layer once it is idle. */
+export function preloadProfilePage(): Promise<void> {
+  return ProfilePage.preload()
+}

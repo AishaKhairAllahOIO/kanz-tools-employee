@@ -78,7 +78,7 @@
 
   /* Type ------------------------------------------------------------------- */
 
-  --font-sans: "Changa Variable", "Changa", "Segoe UI", Tahoma, "Noto Sans Arabic",
+  --font-sans: "Changa Variable", "Segoe UI", Tahoma, "Noto Sans Arabic",
     ui-sans-serif, system-ui, sans-serif;
   /* One typeface everywhere: `font-mono` resolves to Changa too. */
   --font-mono: var(--font-sans);

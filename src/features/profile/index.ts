@@ -6,4 +6,4 @@
  *
  * Never re-export a page module from here — it would land in the main bundle.
  */
-export { profileRoutes } from './routes'
+export { preloadProfilePage, profileRoutes } from './routes'

@@ -4,6 +4,7 @@ import { RequireAuth, authRoutes } from '@/features/auth'
 import { inspectionRoutes } from '@/features/inspections'
 import { profileRoutes } from '@/features/profile'
 import { taskRoutes } from '@/features/tasks'
+import { visitRoutes } from '@/features/visits'
 import { workflowRoutes } from '@/features/workflow'
 import { paths } from '@/shared/config/paths'
 
@@ -23,6 +24,7 @@ import { RouteError } from '../components/RouteError'
  *     /tasks                     RequireAuth -> TasksPage            } features/tasks
  *     /tasks/:taskId             RequireAuth -> TaskDetailPage       }
  *     /profile                   RequireAuth -> ProfilePage          } features/profile
+ *     /orders/:id/visit          RequireAuth -> VisitPage            } features/visits
  *     /orders/:id/items/:id/…    RequireAuth -> InspectionFormPage   } features/
  *     /inspections/:id           RequireAuth -> InspectionDetailPage } inspections
  *     /login                     PublicOnly  -> LoginPage            } features/auth,
@@ -51,6 +53,7 @@ export const router = createBrowserRouter([
           ...profileRoutes,
           ...inspectionRoutes,
           ...workflowRoutes,
+          ...visitRoutes,
         ],
       },
 

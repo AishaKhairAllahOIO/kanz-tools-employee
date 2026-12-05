@@ -26,3 +26,8 @@ export const taskRoutes: RouteObject[] = [
   { path: paths.tasks, element: createElement(TasksPage) },
   { path: paths.taskDetail(':taskId'), element: createElement(TaskDetailPage) },
 ]
+
+/** Warms the chunks a task list leads to. Called by the app layer once it is idle. */
+export function preloadTaskPages(): Promise<void> {
+  return TaskDetailPage.preload()
+}

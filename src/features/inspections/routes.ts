@@ -31,3 +31,8 @@ export const inspectionRoutes: RouteObject[] = [
     element: createElement(InspectionDetailPage),
   },
 ]
+
+/** Warms the inspection screens the workflow steps lead to. Called once the app is idle. */
+export function preloadInspectionPages(): Promise<unknown> {
+  return Promise.all([InspectionFormPage.preload(), InspectionDetailPage.preload()])
+}

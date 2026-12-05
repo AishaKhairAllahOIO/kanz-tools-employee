@@ -13,15 +13,14 @@ import { z } from 'zod'
  *   otp                   `^\d{6}$`
  *   new password          minLength 12, at most 72 UTF-8 BYTES
  *   passwordConfirmation  same rule, must equal the password
- *   resetToken            `^[A-Za-z0-9_-]{64}$`
- *   refreshToken          `^[A-Za-z0-9_-]{64}$`
- *   resend purpose        REGISTER | PASSWORD_RESET (this app sends PASSWORD_RESET only)
+ *
+ * Only the schemas a form actually validates live here. Token-shaped bodies (reset,
+ * refresh, logout, resend) are built by code, not typed by a person, so the server's
+ * own validation is enough for them.
  */
 
 /** E.164: a plus sign, a non-zero first digit, then 7 to 14 more. */
 const PHONE_PATTERN = /^\+[1-9]\d{7,14}$/
-/** The backend's opaque credential format — not a JWT. */
-const OPAQUE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{64}$/
 
 const LOGIN_PASSWORD_MAX = 72
 const NEW_PASSWORD_MIN = 12
@@ -50,19 +49,11 @@ export const loginSchema = z.object({
 
 export const forgotPasswordSchema = z.object({ phone })
 
-export const verifyOtpSchema = z.object({
-  phone,
-  otp: z
-    .string()
-    .trim()
-    .min(1, 'رمز التحقق مطلوب.')
-    .regex(/^\d{6}$/, 'رمز التحقق يتكوّن من ٦ أرقام.'),
-})
-
-export const resendOtpSchema = z.object({
-  phone,
-  purpose: z.literal('PASSWORD_RESET'),
-})
+const otp = z
+  .string()
+  .trim()
+  .min(1, 'رمز التحقق مطلوب.')
+  .regex(/^\d{6}$/, 'رمز التحقق يتكوّن من ٦ أرقام.')
 
 const newPassword = z
   .string()
@@ -84,32 +75,13 @@ const passwordsMatch = {
   },
 }
 
-/** Full request body, including the grant the API requires. */
-export const resetPasswordSchema = z
-  .object({
-    resetToken: z.string().regex(OPAQUE_TOKEN_PATTERN),
-    password: newPassword,
-    passwordConfirmation,
-  })
-  .refine(passwordsMatch.check, passwordsMatch.options)
-
-export const refreshTokenSchema = z.object({
-  refreshToken: z.string().regex(OPAQUE_TOKEN_PATTERN),
-})
-
-export const logoutSchema = z.object({
-  refreshToken: z.string().regex(OPAQUE_TOKEN_PATTERN).optional(),
-})
-
 /** The form excludes `resetToken`, which comes from the in-memory store, never a field. */
 export const resetPasswordFormSchema = z
   .object({ password: newPassword, passwordConfirmation })
   .refine(passwordsMatch.check, passwordsMatch.options)
 
 /** The OTP form shows only the code; the phone comes from the in-memory store. */
-export const verifyOtpFormSchema = z.object({
-  otp: verifyOtpSchema.shape.otp,
-})
+export const verifyOtpFormSchema = z.object({ otp })
 
 export type LoginFormValues = z.infer<typeof loginSchema>
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>

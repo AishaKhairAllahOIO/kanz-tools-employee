@@ -26,6 +26,15 @@ export interface TaskFilters {
   status?: TaskStatus
 }
 
+/**
+ * Rows per request. The server default is 25 and the maximum 100. An employee's open
+ * work is small, so one request of 50 usually holds all of it — and the order screen,
+ * which must read every page before it can decide anything, then costs one round trip
+ * instead of one per 25 rows. Every list shares this value: pages are refetched with
+ * their stored cursors, so the size must not differ between callers of one cache entry.
+ */
+const TASKS_PAGE_SIZE = 50
+
 /** Module-level so its identity is stable and React Query can skip re-running it. */
 const flattenPages = (data: InfiniteData<CursorPage<DeliveryTask>, string | undefined>): DeliveryTask[] =>
   data.pages.flatMap((page) => page.items)
@@ -33,7 +42,8 @@ const flattenPages = (data: InfiniteData<CursorPage<DeliveryTask>, string | unde
 export function useTasks(filters: TaskFilters = {}) {
   return useInfiniteQuery<CursorPage<DeliveryTask>, unknown, DeliveryTask[], readonly unknown[], string | undefined>({
     queryKey: queryKeys.tasks.list(filters),
-    queryFn: ({ pageParam }) => tasksApi.listTasks({ ...filters, cursor: pageParam }),
+    queryFn: ({ pageParam }) =>
+      tasksApi.listTasks({ ...filters, cursor: pageParam, pageSize: TASKS_PAGE_SIZE }),
     initialPageParam: undefined,
     placeholderData: keepPreviousData,
     // `null` means the last page; returning undefined stops the fetching.

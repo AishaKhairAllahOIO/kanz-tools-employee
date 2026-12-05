@@ -47,4 +47,11 @@ export const paths = {
    * insurance settlement. Task-level because each of those names a single unit.
    */
   returnFlow: (taskId: string) => `/tasks/${taskId}/return`,
+
+  /* ---------------------------------------------------------------- visits */
+  /**
+   * A technician's visit for one ORDER. There is no visit list, so this is reached from
+   * the "visit assigned" notification, which carries the order id.
+   */
+  visit: (orderId: string) => `/orders/${orderId}/visit`,
 } as const

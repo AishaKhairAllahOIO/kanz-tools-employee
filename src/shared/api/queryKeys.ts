@@ -37,6 +37,12 @@ export const queryKeys = {
       [...queryKeys.inspections.all, 'detail', inspectionId] as const,
   },
 
+  /** `GET /technician/orders/{orderId}/visit`. */
+  visits: {
+    all: ['visits'] as const,
+    detail: (orderId: string) => [...queryKeys.visits.all, 'detail', orderId] as const,
+  },
+
   /**
    * Client-side facts the workflow endpoints give no way to read back.
    *

@@ -10,17 +10,26 @@ import type { DeliveryAddressSnapshot } from '../types'
  * call, and tap the coordinates to open the device's map application. Both are only
  * rendered when the data is present — most snapshot fields are nullable.
  */
-export function AddressCard({ address }: { address: DeliveryAddressSnapshot }) {
+interface AddressCardProps {
+  address: DeliveryAddressSnapshot
+  /** The heading. Defaults to the delivery wording; a technician visit says "عنوان الزيارة". */
+  title?: string
+}
+
+export function AddressCard({ address, title = 'عنوان التسليم' }: AddressCardProps) {
   // Street / building / floor / apartment are each optional; join what exists.
   const line = [address.street, address.building, address.floor && `طابق ${address.floor}`, address.apartment && `شقة ${address.apartment}`]
     .filter(Boolean)
     .join('، ')
 
+  // A visit's address may lack either part, so join what exists instead of printing a stray dash.
+  const area = [address.city, address.area].filter(Boolean).join(' — ')
+
   const hasCoordinates = Boolean(address.latitude && address.longitude)
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
-      <h2 className="font-semibold text-secondary">عنوان التسليم</h2>
+      <h2 className="font-semibold text-secondary">{title}</h2>
 
       <dl className="mt-3 flex flex-col gap-2 text-sm">
         {address.recipientName ? (
@@ -45,12 +54,12 @@ export function AddressCard({ address }: { address: DeliveryAddressSnapshot }) {
           </div>
         ) : null}
 
-        <div className="flex gap-2">
-          <dt className="shrink-0 text-muted">المنطقة:</dt>
-          <dd className="text-secondary">
-            {address.city} — {address.area}
-          </dd>
-        </div>
+        {area ? (
+          <div className="flex gap-2">
+            <dt className="shrink-0 text-muted">المنطقة:</dt>
+            <dd className="text-secondary">{area}</dd>
+          </div>
+        ) : null}
 
         {line ? (
           <div className="flex gap-2">

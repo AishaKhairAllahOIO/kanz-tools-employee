@@ -25,6 +25,11 @@ export const API_TIMEOUT_MS = 15_000
  * the string `'true'`: an env variable is always a string, and `Boolean('false')` is
  * `true`, which is the classic way to ship a mock build by accident.
  *
+ * Each feature's `api/index.ts` reads `import.meta.env.VITE_USE_MOCK` itself rather than
+ * importing this constant: a constant imported across modules is not folded before
+ * tree-shaking, which would keep the mock data in the production bundle. This constant
+ * is for runtime checks only (e.g. whether push can work).
+ *
  * What the mocks deliberately do NOT exercise: Axios interceptors, bearer injection,
  * refresh-and-retry and the expired-session flow all sit below the api layer and are
  * bypassed entirely. Test those against the real backend.

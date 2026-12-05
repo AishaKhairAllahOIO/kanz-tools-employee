@@ -4,4 +4,4 @@
  * Dispatch, handover, return pickup, company arrival and insurance settlement. Only
  * the routes leave this feature; its screens are reached from the task list.
  */
-export { workflowRoutes } from './routes'
+export { preloadWorkflowPages, workflowRoutes } from './routes'

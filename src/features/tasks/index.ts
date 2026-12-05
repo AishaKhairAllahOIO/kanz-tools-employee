@@ -5,7 +5,7 @@
  * feature's internals are blocked by ESLint (see eslint.config.js).
  */
 
-export { taskRoutes } from './routes'
+export { preloadTaskPages, taskRoutes } from './routes'
 
 export { useTasks } from './hooks/useTasks'
 export { useTask } from './hooks/useTask'

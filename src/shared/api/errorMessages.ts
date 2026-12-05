@@ -118,6 +118,16 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   RETENTION_HAS_NO_REFUND: 'قرار «حجز التأمين» لا يتضمن مبلغاً يُسلَّم للعميل.',
   SETTLEMENT_ACTOR_NOT_ELIGIBLE: 'حسابك غير مؤهّل لتسوية التأمين. راجع الإدارة.',
   SETTLEMENT_TASK_NOT_ASSIGNED: 'هذه القطعة غير مُسندة إليك.',
+
+  /* technician visit --------------------------------------------- */
+  TECHNICIAN_VISIT_NOT_FOUND: 'لا توجد زيارة مُسندة إليك لهذا الطلب.',
+  TECHNICIAN_VISIT_NOT_CONFIRMED: 'لم يُؤكَّد إسناد هذه الزيارة بعد، فلا يمكن تسجيل نتيجتها.',
+  TECHNICIAN_OUTCOME_ALREADY_RECORDED: 'سبق تسجيل نتيجة هذه الزيارة ولا يمكن تغييرها.',
+  ORIGINAL_TECHNICIAN_PAYMENT_REQUIRED:
+    'بيانات دفع أجرة الزيارة غير مكتملة، فلا يمكن تسجيل «تعذّرت». راجع الإدارة.',
+  ORIGINAL_CASH_COLLECTION_REQUIRED:
+    'تحصيل المبلغ النقدي لهذا الطلب لم يُسجَّل بعد. راجع الإدارة.',
+  MOCK_REFUND_CONFIRMATION_FAILED: 'تعذّر تأكيد استرجاع أجرة الزيارة. أعد المحاولة أو راجع الإدارة.',
 }
 
 /** Copy for failures that never reach the server, so they have no `error.code`. */
