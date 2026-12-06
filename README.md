@@ -1,75 +1,79 @@
-# React + TypeScript + Vite
+# كنز تولز — تطبيق الموظف (Kanz Tools Employee)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+تطبيق ويب للموظفين الميدانيين في كنز تولز (موظف التوصيل والفني). يعرض المهام المسندة للموظف، ويقوده خطوة بخطوة في تسليم الطلب واستلام الإرجاع وفحص القطع، وتصله إشعارات التعيين. الواجهة عربية بالكامل (RTL) ومصمّمة للجوال أولاً.
 
-Currently, two official plugins are available:
+## التقنيات
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + TypeScript + Vite
+- Tailwind CSS v4
+- React Router 7
+- TanStack Query v5 (الجلب والتخزين المؤقت والـ polling)
+- Zustand (حالة الجلسة)
+- React Hook Form + Zod (النماذج والتحقق)
+- Axios (عميل الـ API)
+- Firebase Cloud Messaging (إشعارات الدفع، اختيارية)
 
-## React Compiler
+## التشغيل
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp .env.example .env.local   # ثم عدّلي القيم
+npm run dev                  # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+| الأمر | الوظيفة |
+|---|---|
+| `npm run dev` | تشغيل خادم التطوير |
+| `npm run build` | فحص الأنواع (`tsc -b`) ثم بناء الإنتاج في `dist/` |
+| `npm run lint` | ESLint |
+| `npm run preview` | معاينة نسخة الإنتاج محلياً |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## المتغيرات (`.env.local`)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+كل ما في هذا الملف يُضمَّن في حزمة المتصفح، فلا يوضع فيه أي سرّ. القالب في `.env.example`.
+
+| المتغير | الوصف |
+|---|---|
+| `VITE_API_BASE_URL` | عنوان الـ API، ينتهي دائماً بـ `/api/v1` (الافتراضي `/api/v1`) |
+| `VITE_USE_MOCK` | القيمة `true` بالضبط تشغّل التطبيق على بيانات وهمية دون backend |
+| `VITE_COMPANY_LOCATION_ID` | معرّف موقع الشركة المرسل مع التوصيل والاستلام. لا يوجد endpoint يسرد المواقع، لذلك يجب ضبطه في نسخة الإنتاج |
+| `VITE_FIREBASE_*` | إعدادات Firebase للإشعارات. اختيارية: بدونها تبقى الإشعارات في الجرس فقط |
+
+## وضع الـ mock
+
+عند `VITE_USE_MOCK=true` تُخدَم كل ميزة من طبقة mock داخل الذاكرة بدل الشبكة، دون أي تغيير في الكود. بيانات الحسابات في `src/features/auth/mock/data.ts` وهي تطابق حسابات الـ seeder في الباك:
+
+| الرقم | الدور |
+|---|---|
+| `+12025550104` | موظف توصيل |
+| `+12025550110` | موظف توصيل ثانٍ |
+| `+12025550101` | عميل (يُرفض: ليس موظفاً) |
+| `+12025550106` | حساب معطّل (يرجع `ACCOUNT_DISABLED`) |
+
+كلمة المرور التجريبية معرّفة في نفس الملف (`MOCK_PASSWORD`).
+
+## الرحلة داخل التطبيق
+
+1. **الدخول** بالهاتف وكلمة المرور، مع استعادة كلمة المرور عبر OTP.
+2. **مهامي** (`/tasks`): قائمة مهام التوصيل والاستلام مع فلترة بالنوع والحالة وترقيم بالـ cursor.
+3. **تفاصيل المهمة** (`/tasks/:id`): العنوان والقطع وحالة الدفع.
+4. **فحص القطع** قبل التسليم: نموذج حالة لكل قطعة، ثم شاشة مراجعة. لا يمكن تعديل الفحص بعد حفظه.
+5. **خطوات مقفلة بالترتيب:** لا يُفتح «بدء التوصيل» قبل فحص كل القطع، ثم التسليم للعميل، ثم الاستلام عند الإرجاع.
+6. **زيارة الفني** (`/orders/:id/visit`): تُفتح من إشعار «تم تعيينك لزيارة» في الجرس، وفيها يُنهي الفني الزيارة أو يبلّغ بتعذّر إتمامها.
+7. **الإشعارات** في الجرس مع polling (يخفّ عند تفعيل إشعارات الدفع)، و**الملف الشخصي** (`/profile`).
+
+## بنية المشروع
 
 ```
+src/
+  app/        الجذر: router، providers، RootLayout، الأنماط
+  features/   auth · tasks · workflow · inspections · visits · notifications · account · profile
+    <feature>/{api,components,hooks,mock,pages,lib,types.ts,routes.ts,index.ts}
+  shared/     api (axios، queryKeys، رسائل الأخطاء) · components · config · lib · stores · types
+```
+
+قواعد الطبقات: `app` ← `features` ← `shared`. الميزات لا تستورد من بعضها إلا عبر واجهتها العامة `@/features/<name>`. المسارات في `shared/config/paths.ts` ولا تُكتب نصاً داخل المكوّنات.
+
+## الوثائق
+
+التدفق الكامل للتطبيق في `docs/EMPLOYEE-FLOW.md`، وبقية الوثائق في `docs/`. عقد الـ API هو الـ controllers في مشروع الباك (`kanz_toolz`).

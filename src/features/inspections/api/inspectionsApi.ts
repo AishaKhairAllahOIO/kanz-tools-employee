@@ -60,7 +60,7 @@ export async function listOrderInspections(orderId: string): Promise<ConditionIn
 /**
  * `GET /condition-inspections/{inspectionId}`.
  *
- * Not present in `Kanz-Employee-Endpoints.yaml`; it exists on the controller and is
+ * Not in the original employee endpoint spec; it exists on the controller and is
  * open to the same employee scope as the list.
  */
 export async function getInspection(inspectionId: string): Promise<ConditionInspection> {

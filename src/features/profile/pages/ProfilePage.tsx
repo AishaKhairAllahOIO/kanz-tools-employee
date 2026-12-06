@@ -71,7 +71,7 @@ export function ProfilePage() {
       <main className="mx-auto flex w-full max-w-xl flex-col gap-3 px-4 py-5 pb-10">
         <section className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-5 text-center">
           <Avatar className="size-20 ring-4 ring-primary-soft" />
-          <h1 className="text-lg font-bold text-secondary">{profile.fullName}</h1>
+          <h2 className="text-lg font-bold text-secondary">{profile.fullName}</h2>
           <p dir="ltr" className="text-sm text-muted">
             {profile.phone}
           </p>
